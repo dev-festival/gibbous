@@ -1,3 +1,6 @@
+import {createCitySearch, mergeSearchResults, placeName, searchMapTiler} from './city-search.mjs';
+import lookupTimeZone from '@photostructure/tz-lookup';
+import {cityMap} from './city-map.mjs';
 import {calculate,referenceInput,possibleInstants,local,zones} from './astronomy.mjs';
 import {pages,pageNames} from './pages.mjs';
 import {coordinates} from './geometry.mjs';
@@ -6,13 +9,12 @@ import cities from 'city-timezones/data/cityMap.json';
 const el=id=>document.getElementById(id);
 let report, selected=0, cityChosen=true, matchButtons=[];
 const catalog=[{city:'Lawrenceville',province:'Georgia',country:'USA',lat:referenceInput.lat,lng:referenceInput.lon,timezone:referenceInput.zone},...cities.filter(c=>zones.includes(c.timezone))];
-const placeName=c=>[c.city,c.province,c.country].filter(Boolean).join(', ');
-function findCities(query) {
-  const q=query.trim().toLowerCase(), terms=q.split(/[\s,]+/).filter(Boolean);
-  if(!terms.length)return [];
-  return catalog.filter(c=>terms.every(t=>(placeName(c)+' '+c.city_ascii+' '+c.iso2).toLowerCase().includes(t))).sort((a,b)=>Number(b.city.toLowerCase()===q)-Number(a.city.toLowerCase()===q)||(b.pop||0)-(a.pop||0)).slice(0,12);
-}
-startBanner(findCities,placeName);
+const findCities = createCitySearch(catalog, zones);
+const syncBanner = startBanner();
+let searchTimer, searchRequest;
+const markEvent = cityMap(el('event-map'), el('map-background'), (lat, lng) => {
+  setCity({city:'', label:'Dropped pin', lat, lng}, false);
+});
 const tabButtons=[...el('tabs').querySelectorAll('button')];
 function selectPage(n){
   selected=n;
@@ -34,16 +36,28 @@ function showReport(input,example=false){
   selectPage(0);
   el('status').textContent='Three-page report ready for '+input.place+'.';
 }
-function clearResults(){el('matches').replaceChildren();matchButtons=[];}
-function details(){
+function clearResults(){
+  clearTimeout(searchTimer);
+  searchRequest?.abort();
+  el('matches').replaceChildren();
+  matchButtons=[];
+}
+function details(recenter = true){
+  const lat = el('lat').valueAsNumber, lon = el('lon').valueAsNumber;
+  const valid = el('lat').validity.valid && el('lon').validity.valid && el('zone').validity.valid;
+  markEvent(lat, lon, recenter);
+  syncBanner(valid ? {lat, lon, zone:el('zone').value, place:el('place').textContent} : null);
   el('coords').textContent=coordinates({lat:+el('lat').value,lon:+el('lon').value});
   el('timezone').textContent=el('zone').value;
 }
-function setCity(c){
+function setCity(c, recenter = true){
+  if(report)el('kind').textContent='PREVIOUS PREVIEW';
   el('city').value=c.city;
-  el('lat').value=c.lat;el('lon').value=c.lng;el('zone').value=c.timezone;
+  const zone = c.timezone ?? lookupTimeZone(c.lat, c.lng);
+  el('lat').value=c.lat;el('lon').value=c.lng;el('zone').value=zones.includes(zone) ? zone : '';
+  if (!el('zone').value) el('manual').open = true;
   el('place').textContent=placeName(c);cityChosen=true;el('confirm').checked=false;
-  clearResults();details();checkClock();
+  clearResults();details(recenter);checkClock();
 }
 function checkClock(){
   const instants=possibleInstants(el('date').value,el('time').value,el('zone').value);
@@ -52,21 +66,32 @@ function checkClock(){
   el('occurrence').required=repeated;
   el('occurrence').replaceChildren(new Option('Choose occurrence',''));
   if(repeated) instants.forEach((ms,j)=>el('occurrence').add(new Option((j?'Second':'First')+' · '+local(ms,el('zone').value).format('z (Z)')+' · '+new Date(ms).toISOString().slice(11,16)+' UTC',String(j))));
-  el('error').textContent=(!instants.length && el('date').value && el('time').value)?'This local time was skipped or is invalid. Enter a valid time.':'';
+  el('error').textContent=(!instants.length && el('zone').value && el('date').value && el('time').value)?'This local time was skipped or is invalid. Enter a valid time.':'';
 }
+el('zone').add(new Option('Choose a time zone',''));
 zones.forEach(z=>el('zone').add(new Option(z,z)));
 el('city').oninput=()=>{
-  cityChosen=false;el('confirm').checked=false;el('place').textContent='Select a city or enter coordinates';el('coords').textContent='';el('timezone').textContent='';
+  syncBanner(null);
+  markEvent(null, null);
+  cityChosen=false;el('confirm').checked=false;el('place').textContent='Select a result or drop a pin';el('coords').textContent='';el('timezone').textContent='';
   clearResults();
-  const q=el('city').value.trim().toLowerCase();
+  const q=el('city').value.trim();
   if(!q)return;
-  const matches=findCities(q);
-  for(const c of matches){
-    const b=document.createElement('button');b.type='button';b.textContent=placeName(c);b.onclick=()=>setCity(c);matchButtons.push(b);el('matches').append(b);
-  }
-  if(!matches.length)el('matches').textContent='No city found. Enter coordinates and a time zone below.';
+  el('matches').textContent='Searching…';
+  searchTimer=setTimeout(async()=>{
+    const request=new AbortController();
+    searchRequest=request;
+    const [localMatches, remoteMatches]=await Promise.all([findCities(q), searchMapTiler(q, request.signal)]);
+    if(request.signal.aborted)return;
+    el('matches').replaceChildren();
+    const matches=mergeSearchResults(localMatches, remoteMatches);
+    for(const c of matches){
+      const b=document.createElement('button');b.type='button';b.textContent=placeName(c);b.onclick=()=>setCity(c);matchButtons.push(b);el('matches').append(b);
+    }
+    if(!matches.length)el('matches').textContent='No places found. Try another search or drop a pin.';
+  }, 250);
 };
-el('city').onkeydown=e=>{if(e.key==='ArrowDown'&&matchButtons.length){e.preventDefault();matchButtons[0].focus();}};
+el('city').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();matchButtons[0]?.click();return;}if(e.key==='ArrowDown'&&matchButtons.length){e.preventDefault();matchButtons[0].focus();}};
 for(const id of ['lat','lon','zone']) el(id).oninput=()=>{
   el('place').textContent='Manual coordinates';cityChosen=true;el('city').value='';el('confirm').checked=false;clearResults();details();checkClock();
 };
@@ -84,7 +109,7 @@ customEvent.oninput=()=>customEvent.setCustomValidity(
 el('form').oninput=()=>{if(report)el('kind').textContent='PREVIOUS PREVIEW';};
 el('form').onsubmit=e=>{
   e.preventDefault();
-  if(!cityChosen){el('error').textContent='Choose a location result or enter coordinates manually.';return;}
+  if(!cityChosen){el('error').textContent='Choose a location result, drop a pin, or enter coordinates manually.';return;}
   const eventType=el('eventType').value;
   const eventName=eventType==='Custom'?customEvent.value.trim():eventType;
   try{

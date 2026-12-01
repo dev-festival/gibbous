@@ -8,17 +8,12 @@ const hourTop = 16;
 const hourHeight = 116;
 const hourBottom = hourTop + hourHeight;
 
-export function startBanner(findCities, placeName) {
+export function startBanner() {
   const el = id => document.getElementById(id);
   const chart = el('chart-data');
-  const locate = el('banner-locate');
-  const choose = el('banner-choose');
-  const search = el('banner-search');
-  const city = el('banner-city');
-  const matches = el('banner-matches');
   const message = el('banner-message');
   const monthly = new Map();
-  let location, locationRequest = 0;
+  let location;
   let renderedMinute, renderedZone;
 
   function zoneForDevice() {
@@ -89,60 +84,13 @@ export function startBanner(findCities, placeName) {
   }
 
   function setLocation(next) {
-    ++locationRequest;
-    locate.disabled = false;
+    if (!next && !location) return;
     location = next;
     monthly.clear();
-    el('banner-place').textContent = next.place;
+    el('banner-place').textContent = next?.place ?? 'Choose an event location';
     message.textContent = '';
-    search.hidden = true;
-    choose.setAttribute('aria-expanded', 'false');
     refresh(true);
   }
-
-  choose.onclick = () => {
-    search.hidden = !search.hidden;
-    choose.setAttribute('aria-expanded', String(!search.hidden));
-    if (!search.hidden) city.focus();
-  };
-  search.onkeydown = event => {
-    if (event.key === 'Escape') { choose.click(); choose.focus(); }
-  };
-  city.oninput = () => {
-    matches.replaceChildren();
-    if (!city.value.trim()) return;
-    const results = findCities(city.value);
-    for (const result of results) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.textContent = placeName(result);
-      button.onclick = () => {
-        setLocation({lat: result.lat, lon: result.lng, zone: result.timezone, place: placeName(result)});
-        choose.focus();
-      };
-      matches.append(button);
-    }
-    if (!results.length) matches.textContent = 'No matching city.';
-  };
-  locate.onclick = () => {
-    const request = ++locationRequest;
-    const unavailable = () => {
-      if (locationRequest !== request) return;
-      locate.disabled = false;
-      message.textContent = 'Location unavailable. Choose a city for rise and set times.';
-    };
-    if (!navigator.geolocation) { unavailable(); return; }
-    locate.disabled = true;
-    message.textContent = 'Finding your location…';
-    navigator.geolocation.getCurrentPosition(({coords}) => {
-      if (locationRequest !== request) return;
-      setLocation({
-        lat: Number(coords.latitude.toFixed(2)),
-        lon: Number(coords.longitude.toFixed(2)),
-        place: 'Current location'
-      });
-    }, unavailable, {enableHighAccuracy: false, timeout: 10000, maximumAge: 300000});
-  };
 
   function refreshOnMinute() {
     refresh();
@@ -152,4 +100,5 @@ export function startBanner(findCities, placeName) {
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) refresh();
   });
+  return setLocation;
 }

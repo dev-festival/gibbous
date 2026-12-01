@@ -3,6 +3,28 @@ import earcut from 'earcut';
 
 const base = 2, top = 2.6, pixelsPerMM = 8;
 
+function preparePrintLabels(svg) {
+  const title = svg.querySelector('[data-layer="heading"] text');
+  // The paper title uses literal spaces for tracking. Use letter spacing on
+  // the card so long months still fit with the heavier strokes.
+  title.textContent = title.textContent.split('/').map(s=>s.replaceAll(' ', '')).join('  /  ');
+  const fixedNoon = svg.querySelector('[data-layer="labels"] text:last-child');
+  fixedNoon.setAttribute('x', 466);
+  fixedNoon.setAttribute('text-anchor', 'end');
+  // Short lines keep the enlarged notes within the calendar's legend column.
+  const notes = svg.querySelectorAll('[data-layer="legend"] > text[fill]');
+  notes.forEach((note,i)=>{
+    const [label,detail] = note.textContent.split(' · ');
+    note.setAttribute('y', 342 + i*46);
+    note.textContent = label;
+    const next = document.createElementNS(svg.namespaceURI,'tspan');
+    next.setAttribute('x',0);
+    next.setAttribute('dy',18);
+    next.textContent = detail;
+    note.append(next);
+  });
+}
+
 // Canvas coordinates have their origin at the upper left. The STL is face up
 // and reads from the same side as the screen preview.
 async function artwork(svg, artist) {
@@ -12,13 +34,20 @@ async function artwork(svg, artist) {
   svg.setAttribute('width', width * pixelsPerMM);
   svg.setAttribute('height', height * pixelsPerMM);
   svg.querySelector('rect').remove();
+  preparePrintLabels(svg);
   const style = document.createElementNS(svg.namespaceURI, 'style');
   style.textContent = `
     line, path[stroke], circle { stroke: black !important; stroke-width: 1.7 !important; }
     [data-trace="moonrise"] { stroke-width: 3 !important; }
-    [stroke-dasharray="1 2.5"] { stroke-dasharray: 2 3; }
-    text { fill: black; font-weight: bold; }
-    [data-layer="heading"] text:first-child { font-weight: normal; }
+    /* One drawing unit is about 0.295 mm on either card. Match the
+       twilight key and traces with 2.35 mm runs and a 0.77 mm width. */
+    [stroke-dasharray="1 2.5"] { stroke-dasharray: 8 4; stroke-width: 2.6 !important; }
+    text { fill: black; stroke: black; stroke-width: .55; stroke-linejoin: round;
+      font: bold 15px Arial, sans-serif; letter-spacing: .45px; }
+    [data-layer="heading"] text:first-child { font-size: 36px; letter-spacing: 2px; }
+    [data-layer="heading"] text:nth-child(2) { font-size: 18px; }
+    [data-layer="legend"] text { font-size: 14px; }
+    [data-layer="legend"] > text:first-child { font-size: 17px; }
   `;
   svg.prepend(style);
   const canvas = document.createElement('canvas');

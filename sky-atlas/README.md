@@ -1,6 +1,6 @@
 # Gibbous — Birth sky atlas
 
-Generate a three-page US Letter astronomical report in a browser. The calendar, artist reference and source table use one calculated report. City search, historical time conversion, ephemeris calculations and vector PDF export run on the device. The application has no accounts, analytics, database, external map service or birth-detail logging.
+Generate a three-page US Letter astronomical report in a browser. The calendar, artist reference and source table use one calculated report. Historical time conversion, ephemeris calculations and vector PDF export run on the device. Place search uses MapTiler when configured and includes an offline city directory. The application has no accounts, analytics, database or birth-detail logging.
 
 ## Run locally
 
@@ -11,9 +11,11 @@ npm ci
 npm run dev
 ```
 
-Open the localhost URL printed by Vite (normally **http://127.0.0.1:5173**). No API keys or environment variables are required. To serve a production build, run `npm run build` and serve the contents of `dist/` from the root of any static HTTP server. Dependency installation requires internet access; the built site is self-contained.
+Open the localhost URL printed by Vite (normally **http://127.0.0.1:5173**). Set `VITE_MAPTILER_KEY` in `.env.local` to enable the MapTiler Outdoor basemap. Allow your preview and deployment hosts in the key’s MapTiler settings. The bundled coastline map is available as a fallback. Click or tap the map to drop a pin at that coordinate. The browser estimates the time zone from the coordinates, and you can edit it before confirming the location. To serve a production build, run `npm run build` and serve the contents of `dist/` from the root of any static HTTP server. Dependency installation requires internet access; MapTiler loads map tiles over the network when configured.
 
 The initial preview is the Lawrenceville example. Enter a date and local time, select a city, check the displayed coordinates and time zone, confirm the location, and generate the report. Use the three preview tabs to inspect the pages. Download PDF exports all three sheets together. Print at actual size on US Letter. The downloaded example is in `output/pdf/Gibbous-1987-07-14.pdf`.
+
+City search includes a compact local copy of the [GeoNames cities500 directory and administrative regions](https://download.geonames.org/export/dump/), distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Names, coordinates and time zones are grouped by initial for on-demand loading.
 
 ## Calculations
 

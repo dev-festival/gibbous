@@ -68,12 +68,6 @@
     .chart-footer { gap: 4px 10px; }
     .place, .clock, .meta, .chart-footer { font-size: 10px; }
   }
-  .location-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
-  .location-actions button { padding: 3px 0; border: 0; color: #334d45; background: white; text-decoration: underline; text-underline-offset: 3px; }
-  .banner-search { width: min(320px, 82vw); padding: 12px; margin: 6px 0 12px; background: white; border: 1px solid var(--rule); }
-  .banner-search input { margin-bottom: 6px; }
-  #banner-matches { max-height: 96px; overflow: auto; }
-  #banner-matches button { display: block; width: 100%; padding: 4px; text-align: left; border: 0; background: white; }
   #banner-message { margin: 3px 0; font: 12px/1.4 Consolas, monospace; background: white; }
   #banner-message:empty { display: none; }
 }
