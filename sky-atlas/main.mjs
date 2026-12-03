@@ -12,7 +12,7 @@ const catalog=[{city:'Lawrenceville',province:'Georgia',country:'USA',lat:refere
 const findCities = createCitySearch(catalog, zones);
 const syncBanner = startBanner();
 let searchTimer, searchRequest;
-const markEvent = cityMap(el('event-map'), el('map-background'), (lat, lng) => {
+const {markEvent, printView} = cityMap(el('event-map'), el('map-background'), (lat, lng) => {
   setCity({city:'', label:'Dropped pin', lat, lng}, false);
 });
 const tabButtons=[...el('tabs').querySelectorAll('button')];
@@ -117,25 +117,27 @@ el('form').onsubmit=e=>{
     el('error').textContent='';
   }catch(e){el('error').textContent=e.message||String(e);}
 };
-el('stl').onclick=async()=>{
-  const button=el('stl'), artist=selected===1, date=report.input.date;
+async function downloadCard(format){
+  const button=el(format), artist=selected===1, date=report.input.date;
   const svg=el('sheets').children[selected].cloneNode(true);
   button.disabled=true;
   el('print-status').textContent='Preparing card…';
   try {
-    const {cardSTL}=await import('./card.mjs');
-    const blob=await cardSTL(svg,artist);
+    const view=format==='3mf' ? await printView(report.input) : null;
+    const {cardSTL,card3MF}=await import('./card.mjs');
+    const blob=view ? await card3MF(svg,artist,view) : await cardSTL(svg,artist);
     const url=URL.createObjectURL(blob);
     const a=document.createElement('a');
     a.href=url;
-    a.download='Gibbous-'+date+'-'+(artist?'Artist-Reference':'Calendar')+'.stl';
+    a.download='Gibbous-'+date+'-'+(artist?'Artist-Reference':'Calendar')+'.'+format;
     a.click();
     setTimeout(()=>URL.revokeObjectURL(url),60000);
-    el('print-status').textContent='Card downloaded.';
+    el('print-status').textContent=view && !view.features ? 'Card downloaded with the offline coastline map.' : 'Card downloaded.';
   } catch(e) {
     el('print-status').textContent='Card export failed. '+e.message;
   } finally { button.disabled=false; }
-};
+}
+for(const format of ['stl','3mf']) el(format).onclick=()=>downloadCard(format);
 el('download').onclick=async()=>{
   const button=el('download'), captured=report;
   button.disabled=true;

@@ -1,0 +1,39 @@
+import {test,expect} from '@playwright/test';
+import {mkdirSync,readFileSync} from 'node:fs';
+import {unzipSync,strFromU8} from 'fflate';
+
+for(const tab of ['Calendar','Artist reference']){
+  test(tab+' downloads an aligned three-part leap-day card',async({page})=>{
+    await page.goto('/',{waitUntil:'domcontentloaded'});
+    await page.locator('#date').fill('2004-02-29');
+    await page.locator('#confirm').check();
+    await page.getByRole('button',{name:'Generate report'}).click();
+    await expect(page.locator('#reportTitle')).toContainText('February 2004');
+
+    await page.locator('#tabs').getByRole('button',{name:tab,exact:true}).click();
+    const downloadPromise=page.waitForEvent('download');
+    await page.getByRole('button',{name:'Download map card 3MF'}).click();
+    const download=await downloadPromise;
+    expect(download.suggestedFilename()).toContain('2004-02-29');
+    mkdirSync('output/3mf',{recursive:true});
+    const path='output/3mf/'+download.suggestedFilename();
+    await download.saveAs(path);
+    const files=unzipSync(readFileSync(path));
+    const model=strFromU8(files['3D/3dmodel.model']);
+    for(const [i,name,low,high] of [[1,'Card body',0,2],[2,'Event location',0,.4],[3,'Sky Atlas',2,2.6]]){
+      const mesh=model.split('name="'+name+'" pid=')[1].split('</object>')[0];
+      const heights=new Set([...mesh.matchAll(/<vertex [^>]+ z="([^"]+)"/g)].map(m=>+m[1]));
+      expect([Math.min(...heights),Math.max(...heights)]).toEqual([low,high]);
+      expect(model).toContain('<component objectid="'+i+'"/>');
+      const edges=new Map();
+      for(const [,a,b,c] of mesh.matchAll(/<triangle v1="(\d+)" v2="(\d+)" v3="(\d+)"/g)){
+        for(const [u,v] of [[a,b],[b,c],[c,a]]){
+          const key=u<v?u+'/'+v:v+'/'+u;
+          const record=edges.get(key)??[0,0];
+          record[0]++;record[1]+=u<v?1:-1;edges.set(key,record);
+        }
+      }
+      expect([...edges.values()].filter(([count,sum])=>count!==2||sum!==0).length,name).toBe(0);
+    }
+  });
+}

@@ -33,6 +33,12 @@ City search includes a compact local copy of the [GeoNames cities500 directory a
 
 `astronomy.mjs` returns data without page coordinates. `geometry.mjs` exports `chartGeometry(report, {sparse})` with a local coordinate system, dimensions, named vector groups, individually named traces, phase symbols, marker types, labels and an optional legend. The month/year and coordinates belong to its heading layer. `pages.mjs` places those groups on each sheet and adds page-specific notes, margins and footers. PDF export renders the same SVG page descriptions used by the preview. The Calendar and Artist reference tabs each export the displayed report as a face-up STL in millimeters. The calendar is 194 × 238 mm and the artist card is 150 × 238 mm. Both have a 2.0 mm base and 0.6 mm raised artwork. Use a 0.20 mm first layer and fixed 0.20 mm layers. Slice the STL in Bambu Studio, add one filament change at layer 11 (2.20 mm), and slice again. Downloads are generated locally and are publicly accessible.
 
+## Two-sided map cards
+
+Frame the Event Location map, generate the report, then use **Download map card 3MF** on either chart tab. The download uses the current map framing and the generated report's pin. The map includes a simplified selection of visible geography, a coordinate grid, the pin and attribution. When using the offline map, only coastlines, the grid and the pin are available.
+
+Open the 3MF in Bambu Studio as one assembly. In Prepare, add the filaments you want and expand the card in the Objects list. Assign **Card body**, **Event location** and **Sky Atlas** individually. The map and chart can share a filament. Place the flat map side against the bed and use fixed 0.20 mm layers including the first layer. The map inlay and its matching recess are 0.40 mm deep. The body ends at 2.00 mm and the raised chart ends at 2.60 mm. The 3MF supplies model geometry and part assignments. Slice it with your printer and filament profiles.
+
 ## Checks
 
 ```sh

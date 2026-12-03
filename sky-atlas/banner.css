@@ -14,7 +14,7 @@
     position: relative;
     z-index: 1;
     width: fit-content;
-    margin: calc(clamp(66px, 8.4vw, 121px) - var(--wordmark-lift)) 24px 0 clamp(24px, 6vw, 104px);
+    margin: calc(clamp(66px, 8.4vw, 121px) - var(--wordmark-lift)) 24px 0 max(clamp(24px, 6vw, 104px), calc((100% - 1280px) / 2 + 64px));
   }
   .reading :is(.banner-heading, .place, .clock, .meta) {
     width: fit-content;
@@ -40,9 +40,10 @@
   .chart-graphic {
     position: absolute;
     display: block;
-    width: 100%;
+    width: min(100%, 1280px);
     height: auto;
-    left: 0;
+    left: 50%;
+    transform: translateX(-50%);
     bottom: 44px;
   }
   .atlas-grid, .atlas-traces, .atlas-day-rule { opacity: .27; }
@@ -59,7 +60,7 @@
     .reading { margin: calc(49px - var(--wordmark-lift)) 18px 0 clamp(24px, 6vw, 104px); }
     .wordmark { width: clamp(164px, 38vw, 275px); max-width: 100%; }
 
-    .chart-graphic { width: max(111%, 710px); left: calc(50% - max(57%, 360px)); }
+    .chart-graphic { width: max(111%, 710px); left: calc(50% - max(57%, 360px)); transform: none; }
     .hour-labels { transform: translateX(76px); }
   }
   @media (max-width: 425px) {

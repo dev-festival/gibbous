@@ -49,12 +49,12 @@ async function atlasStyle() {
 }
 
 export function createTerrain(frame, svg) {
-  if (!key) return () => {};
+  if (!key) return {render() {}, features: () => null};
   const container = document.createElement('div');
   container.className = 'terrain-map';
   container.inert = true;
   svg.before(container);
-  let map, camera, size;
+  let map, camera, size, failed=false;
   function position() {
     if (!map || !camera) return;
     const nextSize = container.clientWidth + 'x' + container.clientHeight;
@@ -75,13 +75,28 @@ export function createTerrain(frame, svg) {
       frame.classList.add('terrain-ready');
       document.getElementById('map-credits').hidden = false;
     });
-  }).catch(() => container.remove());
+  }).catch(() => { failed=true; container.remove(); });
 
-  return (x, y, width, height, units) => {
+  function render(x, y, width, height, units) {
     camera = {
       center: [x + width / 2 - 180, unprojectLatitude(y + height / 2)],
       zoom: Math.log2(360 / (512 * units))
     };
     position();
-  };
+  }
+  async function features() {
+    const deadline=performance.now()+20000;
+    while (!failed && !(frame.classList.contains('terrain-ready') && map.areTilesLoaded())) {
+      if(performance.now()>deadline) throw Error('Map tiles are still loading. Try again when the portal is ready.');
+      await new Promise(resolve=>setTimeout(resolve,120));
+    }
+    if(failed) return null;
+    const layers = map.getStyle().layers.filter(layer =>
+      ['fill','line'].includes(layer.type) &&
+      /water|river|road|transport|boundary|border|contour/i.test(layer['source-layer'] ?? '') &&
+      !/tunnel|railway|ferry|path|track|minor|casing|outline/i.test(layer.id));
+    return map.queryRenderedFeatures({layers: layers.map(layer=>layer.id)})
+      .map(feature=>({geometry:feature.geometry, source:feature.sourceLayer, kind:feature.properties.class}));
+  }
+  return {render, features};
 }

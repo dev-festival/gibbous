@@ -63,6 +63,11 @@ async function artwork(svg, artist) {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(img, 0, 0);
   } finally { URL.revokeObjectURL(url); }
+  return {width,height,polys:canvasContours(canvas)};
+}
+
+function canvasContours(canvas) {
+  const ctx=canvas.getContext('2d');
   const rgba = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
   const mask = new Uint8Array(canvas.width * canvas.height);
   // Keep a continuous rim even for unusually long custom event names.
@@ -73,7 +78,7 @@ async function artwork(svg, artist) {
     }
   }
   const polys = contours().size([canvas.width, canvas.height]).contour(mask, 127.5).coordinates;
-  return {width, height, polys};
+  return polys;
 }
 
 function inside([x,y], ring) {
@@ -85,10 +90,11 @@ function inside([x,y], ring) {
   return hit;
 }
 
-export async function cardSTL(svg, artist) {
-  const {width,height,polys} = await artwork(svg,artist);
+function surfaceMeshes({width,height,polys},low,high,split) {
   const plate = [[0,0],[width,0],[width,height],[0,height]];
-  const faces = [], recesses = [], outlines = [];
+  const raised=[], fieldSurface=[];
+  let faces=raised;
+  const recesses = [], outlines = [];
   function cap(rings,z,up) {
     const points = rings.flat(), holes = [];
     let offset = rings[0].length;
@@ -115,8 +121,9 @@ export async function cardSTL(svg, artist) {
         return (x-a[0])*(b[1]-y)!==(y-a[1])*(b[0]-x);
       }).map(([x,y])=>[x/pixelsPerMM,height-y/pixelsPerMM]);
     });
-    cap(rings,top,true);
-    rings.forEach(r=>walls(r,base,top));
+    cap(rings,high,true);
+    rings.forEach(r=>walls(r,low,high));
+    if(split) cap(rings,low,false);
     outlines.push(rings[0]);
     for (const hole of rings.slice(1)) {
       const xs=hole.map(p=>p[0]), ys=hole.map(p=>p[1]);
@@ -132,10 +139,17 @@ export async function cardSTL(svg, artist) {
     const owner=recesses.find(r=>x>r.left && x<r.right && y>r.bottom && y<r.upper && inside(ring[0],r.rings[0]));
     (owner?.rings ?? field).push(ring);
   }
-  for (const r of recesses) cap(r.rings,base,true);
-  cap(field,base,true);
-  walls(plate,0,base);
+  faces=fieldSurface;
+  for (const r of recesses) cap(r.rings,low,true);
+  cap(field,low,true);
+  if(split) return {raised,fieldSurface};
+  walls(plate,0,low);
   cap([plate],0,false);
+  return raised.concat(fieldSurface);
+}
+
+export async function cardSTL(svg, artist) {
+  const faces=surfaceMeshes(await artwork(svg,artist),base,top,false);
   const bytes = new ArrayBuffer(84+50*faces.length), out=new DataView(bytes);
   out.setUint32(80,faces.length,true);
   faces.forEach(([a,b,c],i)=>{
@@ -148,4 +162,26 @@ export async function cardSTL(svg, artist) {
     }
   });
   return new Blob([bytes],{type:'model/stl'});
+}
+
+export async function card3MF(svg,artist,view) {
+  const [{mapArtwork},{packageCard}]=await Promise.all([import('./print-map.mjs'),import('./three-mf.mjs')]);
+  const front=await artwork(svg,artist);
+  const {width,height}=front;
+  const chart=surfaceMeshes(front,base,top,true).raised;
+  const mapPolys=canvasContours(mapArtwork(view,width,height,pixelsPerMM));
+  const {raised:inlay,fieldSurface}=surfaceMeshes({width,height,polys:mapPolys},0,.4,true);
+  // The inlay's ceiling and side walls bound the matching pocket in the body.
+  const body=fieldSurface.map(face=>face.reverse());
+  for(const face of inlay) {
+    if(face.some(point=>point[2]>0)) body.push([face[2],face[1],face[0]]);
+  }
+  const plate=[[0,0],[width,0],[width,height],[0,height]];
+  for(const [i,[x,y]] of plate.entries()) {
+    const [u,v]=plate[(i+1)%4];
+    body.push([[x,y,0],[u,v,0],[u,v,base]],[[x,y,0],[u,v,base],[x,y,base]]);
+  }
+  const upper=plate.map(p=>[...p,base]);
+  body.push([upper[0],upper[1],upper[2]],[upper[0],upper[2],upper[3]]);
+  return packageCard([body,inlay,chart],width,height);
 }

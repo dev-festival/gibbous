@@ -22,10 +22,10 @@ function mapSurface(host, id) {
     <circle hidden fill="#151515" stroke="white" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
   </svg>`;
   const svg = frame.querySelector('svg');
-  const renderTerrain = createTerrain(frame, svg);
+  const terrain = createTerrain(frame, svg);
 
   function render(x, y, width, height, units, pin) {
-    renderTerrain(x, y, width, height, units);
+    terrain.render(x, y, width, height, units);
     svg.setAttribute('viewBox', [x, y, width, height].join(' '));
     const spacing = [.001, .002, .005, .01, .02, .05, .1, .2, .5, 1, 2, 5, 10, 20, 30, 60].find(step => step >= units * 36) ?? 60;
     const grid = svg.querySelector('pattern');
@@ -40,7 +40,7 @@ function mapSurface(host, id) {
       marker.setAttribute('r', 4.5 * units);
     }
   }
-  return {svg, render};
+  return {svg, render, features: terrain.features};
 }
 
 export function cityMap(eventHost, backgroundHost, onChoose) {
@@ -146,7 +146,7 @@ export function cityMap(eventHost, backgroundHost, onChoose) {
 
   const observer = new ResizeObserver(draw);
   for (const view of [eventPortal, background]) observer.observe(view.svg);
-  return (lat, lon, recenter = true) => {
+  function markEvent(lat, lon, recenter = true) {
     if (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
       const x = 180 + lon, y = projectLatitude(lat);
       if (recenter && (pin?.x !== x || pin?.y !== y)) {
@@ -158,5 +158,19 @@ export function cityMap(eventHost, backgroundHost, onChoose) {
       pin = undefined;
     }
     draw();
-  };
+  }
+  async function printView(input) {
+    if (!pin || pin.x !== 180 + input.lon || pin.y !== projectLatitude(input.lat))
+      throw Error('Generate the report for the selected location first.');
+    const {x,y,width,height} = eventPortal.svg.viewBox.baseVal;
+    if (!width || !height || pin.x < x || pin.y < y || pin.x > x+width || pin.y > y+height)
+      throw Error('Pan the Event Location map to include the pin before downloading.');
+    const selectedPin=pin, bounds=eventPortal.svg.getAttribute('viewBox');
+    const features=await eventPortal.features();
+    if(pin!==selectedPin || bounds!==eventPortal.svg.getAttribute('viewBox'))
+      throw Error('Map view changed during export. Download again to use the new view.');
+    return {x,y,width,height,pin:{...pin}, spacing:Number(eventPortal.svg.querySelector('pattern').getAttribute('width')),
+      features, lat:input.lat, lon:input.lon};
+  }
+  return {markEvent, printView};
 }
