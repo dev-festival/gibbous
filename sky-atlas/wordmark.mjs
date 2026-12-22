@@ -37,5 +37,5 @@ export const wordmarkPhases = [
 ].map(({name, angle}) => ({name, angle, lit: 50 * (1 - Math.cos(angle * Math.PI / 180))}));
 
 export function wordmarkMarkup(lit, angle) {
-  return `Gibb<span class="wordmark-o-text">o</span><svg class="wordmark-o" aria-hidden="true" viewBox="${lunarLetterViewBox}" focusable="false"><path class="wordmark-phase" fill="currentColor" fill-rule="evenodd" d="${lunarWordmarkPath(lit, angle)}"/></svg>us`;
+  return `Gibb<span class="wordmark-o-text">o</span><svg class="wordmark-o" aria-hidden="true" viewBox="${lunarLetterViewBox}" focusable="false"><ellipse class="wordmark-illumination" cx="280" cy="270" rx="233" ry="270"/><path class="wordmark-phase" fill="currentColor" fill-rule="evenodd" d="${lunarWordmarkPath(lit, angle)}"/></svg>us`;
 }

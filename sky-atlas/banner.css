@@ -1,13 +1,13 @@
 .live-banner {
-  --slate: #485663;
-  --rule: #c7ced3;
-  color: #151a1e;
+  --slate: var(--brand-muted);
+  --rule: var(--brand-border);
+  color: var(--brand-ink);
   --wordmark-lift: clamp(8px, 2.6vw, 34px);
   position: relative;
   isolation: isolate;
   overflow: hidden;
   min-height: clamp(332px, 27vw, 400px);
-  background: white;
+  background: var(--brand-paper);
   border-block: 1px solid var(--rule);
   .product-layer { position: absolute; inset: 0; z-index: 0; }
   .reading {
@@ -18,8 +18,8 @@
   }
   .reading :is(.banner-heading, .place, .clock, .meta) {
     width: fit-content;
-    background: white;
-    box-shadow: 0 0 9px 5px white;
+    background: var(--brand-paper);
+    box-shadow: 0 0 9px 5px var(--brand-paper);
   }
 
   .banner-heading { margin: 0 0 16px; }
@@ -31,7 +31,7 @@
   .clock { letter-spacing: .025em; }
   .place { margin: 0 0 5px; }
   .meta { margin: 7px 0 0; display: flex; align-items: center; gap: 5px; }
-  #phase-symbol { font-size: 17px; line-height: 1; }
+  #phase-symbol { font-size: 17px; line-height: 1; color: var(--brand-accent-dark); }
   .chart-graphic text { font-family: var(--font-mono); }
   .chart-date { font-size: 10px; letter-spacing: -.01em; }
   .chart-graphic text[font-weight="bold"] { font-weight: 500; }
@@ -50,7 +50,18 @@
     bottom: 44px;
   }
   .atlas-grid, .atlas-traces, .atlas-day-rule { opacity: .27; }
-  .hour-labels { opacity: .58; paint-order: stroke; stroke: white; stroke-width: 4px; stroke-linejoin: round; }
+  .atlas-grid path, .atlas-day-rule { stroke: var(--brand-muted); }
+  .atlas-traces path { stroke: var(--brand-ink); }
+  .chart-date, .hour-labels { fill: var(--brand-muted); }
+  .banner-phase circle { stroke: var(--brand-ink); }
+  .banner-phase circle[fill="#151a1e"] { fill: var(--brand-ink); }
+  .banner-phase path { fill: var(--brand-paper); }
+  .banner-phase.is-current path { fill: var(--brand-gold); }
+  #chart-now { fill: var(--brand-accent); }
+  #chart-now .atlas-day-rule { stroke: var(--brand-accent); opacity: .7; }
+  #chart-now circle { stroke: var(--brand-paper); }
+  .chart-now-label { fill: var(--brand-accent-dark); }
+  .hour-labels { opacity: .58; paint-order: stroke; stroke: var(--brand-paper); stroke-width: 4px; stroke-linejoin: round; }
   .chart-footer {
     position: absolute; right: clamp(20px, 4vw, 72px); bottom: 20px;
     display: flex; align-items: center; flex-wrap: wrap; gap: 4px 18px;
@@ -72,6 +83,6 @@
     .chart-footer { gap: 4px 10px; }
     .place, .clock, .meta, .chart-footer { font-size: 10px; }
   }
-  #banner-message { margin: 3px 0; font: 12px/1.4 var(--font-mono); background: white; }
+  #banner-message { margin: 3px 0; font: 12px/1.4 var(--font-mono); background: var(--brand-paper); }
   #banner-message:empty { display: none; }
 }

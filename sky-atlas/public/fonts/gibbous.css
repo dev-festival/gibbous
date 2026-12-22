@@ -8,8 +8,19 @@
 :root {
   --font-sans: "Gibbous Sans", system-ui, sans-serif;
   --font-mono: "Gibbous Mono", Consolas, monospace;
+  --brand-linen: #f1ece2;
+  --brand-paper: #fffcf6;
+  --brand-ink: #26363a;
+  --brand-gold: #d6b77e;
+  --brand-accent: #a97b39;
+  --brand-accent-dark: #805925;
+  --brand-muted: #62716e;
+  --brand-grid: #d5d9d1;
+  --brand-fine: #eae6dc;
+  --brand-border: #c6b9a3;
 }
 
 /* Match the live o to the regular font's advance, bounds and baseline. */
 .wordmark-o { display: inline-block; width: .56em; height: .54em; vertical-align: -.012em; margin-inline-end: -.045em; }
+.wordmark-illumination { fill: var(--brand-gold); }
 .wordmark-o-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

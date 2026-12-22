@@ -68,7 +68,7 @@ export function startBanner() {
       const noon = possibleInstants(date.format('YYYY-MM-DD'), '12:00', zone)[0];
       const phase = offset === 0 ? nowPhase : noon === undefined ? null : lunar(noon);
       return `<path class="atlas-day-rule" d="M${x} ${hourTop}V${hourBottom}" stroke="#aeb7bd" stroke-width=".8"/>` +
-        (phase ? phaseSymbol(x, 161, offset === 0 ? 9 : 6.8, phase.lit, phase.angle) : '') +
+        (phase ? `<g class="banner-phase${offset === 0 ? ' is-current' : ''}">${phaseSymbol(x, 161, offset === 0 ? 9 : 6.8, phase.lit, phase.angle)}</g>` : '') +
         txt(x, 181, date.format('DD MMM').toUpperCase(), 11, `${mono} ${center} class="chart-date" fill="#485663"`);
     }).join('');
     const nowY = num(hourTop + (today.hour() * 60 + today.minute()) * hourHeight / 1440);
@@ -82,7 +82,7 @@ export function startBanner() {
     chart.innerHTML = markers + lines + `<g id="chart-now" fill="#45647a">
       <path class="atlas-day-rule" d="M0 ${hourTop}V${hourBottom}" stroke="#45647a" stroke-width="1.25"/>
       <circle cy="${nowY}" r="3.5" stroke="white" stroke-width="1"/>
-    </g>` + txt(0, 145, 'NOW · '+today.format('HH:mm'), 10, `${mono} ${center} fill="#45647a" font-weight="bold"`);
+    </g>` + txt(0, 145, 'NOW · '+today.format('HH:mm'), 10, `${mono} ${center} class="chart-now-label" font-weight="bold"`);
     chart.querySelectorAll('[data-trace]').forEach(trace => trace.setAttribute('vector-effect','non-scaling-stroke'));
     el('banner-legend').hidden = !lines;
     el('clock').dateTime = today.format();
