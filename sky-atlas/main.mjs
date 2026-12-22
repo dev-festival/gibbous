@@ -56,7 +56,7 @@ function setCity(c, recenter = true){
   const zone = c.timezone ?? lookupTimeZone(c.lat, c.lng);
   el('lat').value=c.lat;el('lon').value=c.lng;el('zone').value=zones.includes(zone) ? zone : '';
   if (!el('zone').value) el('manual').open = true;
-  el('place').textContent=placeName(c);cityChosen=true;el('confirm').checked=false;
+  el('place').textContent=placeName(c);cityChosen=true;
   clearResults();details(recenter);checkClock();
 }
 function checkClock(){
@@ -73,7 +73,7 @@ zones.forEach(z=>el('zone').add(new Option(z,z)));
 el('city').oninput=()=>{
   syncBanner(null);
   markEvent(null, null);
-  cityChosen=false;el('confirm').checked=false;el('place').textContent='Select a result or drop a pin';el('coords').textContent='';el('timezone').textContent='';
+  cityChosen=false;el('place').textContent='Select a result or drop a pin';el('coords').textContent='';el('timezone').textContent='';
   clearResults();
   const q=el('city').value.trim();
   if(!q)return;
@@ -93,7 +93,7 @@ el('city').oninput=()=>{
 };
 el('city').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();matchButtons[0]?.click();return;}if(e.key==='ArrowDown'&&matchButtons.length){e.preventDefault();matchButtons[0].focus();}};
 for(const id of ['lat','lon','zone']) el(id).oninput=()=>{
-  el('place').textContent='Manual coordinates';cityChosen=true;el('city').value='';el('confirm').checked=false;clearResults();details();checkClock();
+  el('place').textContent='Manual coordinates';cityChosen=true;el('city').value='';clearResults();details();checkClock();
 };
 for(const id of ['date','time']) el(id).oninput=checkClock;
 const customEvent=el('customEvent');

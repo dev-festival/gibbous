@@ -31,7 +31,6 @@ for(const date of ['1989-09-01','1989-10-13']){
     await page.locator('#city').fill('Atlanta');
     await page.locator('#matches button').filter({hasText:'Georgia'}).click();
     await page.locator('#date').fill(date);
-    await page.locator('#confirm').check();
     await page.getByRole('button',{name:'Generate report'}).click();
     await expect(page.locator('#kind')).toHaveText('YOUR REPORT');
     await page.addStyleTag({content:'#sheets > svg {width:742px!important;height:960px!important;max-width:none!important}'});

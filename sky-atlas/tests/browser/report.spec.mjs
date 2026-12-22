@@ -1,13 +1,13 @@
 import {test,expect} from '@playwright/test';
 import {mkdirSync,readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
-test('confirm a searched location, preview three sheets and open the downloaded PDF',async({page},testInfo)=>{
+test('select a searched location, generate three sheets and open the downloaded PDF',async({page},testInfo)=>{
   await page.goto('/');
   await page.locator('#city').fill('Lawrenceville');
   await page.locator('#matches button').filter({hasText:'Georgia'}).click();
+  await expect(page.getByLabel('Confirm this location')).toHaveCount(0);
   await page.locator('#date').fill('1987-07-14');
   await page.locator('#time').fill('07:15');
-  await page.getByLabel('Confirm this location').check();
   await page.getByRole('button',{name:'Generate report'}).click();
   await expect(page.locator('#kind')).toHaveText('YOUR REPORT');
   await page.screenshot({path:testInfo.outputPath('studio.png')});
@@ -40,7 +40,6 @@ test('reject spring gap, resolve autumn fold and change birthplace',async({page}
   await page.locator('#time').fill('01:30');
   await expect(page.locator('#fold')).toBeVisible();
   await page.locator('#occurrence').selectOption('1');
-  await page.locator('#confirm').check();
   await page.getByRole('button',{name:'Generate report'}).click();
   await expect(page.locator('#sheets > svg').nth(2)).toContainText('2024-11-03 06:30:00 UTC');
   await expect(page.locator('#sheets > svg').nth(2)).toContainText('Independent source comparison has not been run');
@@ -54,7 +53,6 @@ test('manual coordinates generate a polar report with missing events',async({pag
   await page.locator('#lat').fill('78.2232');
   await page.locator('#lon').fill('15.6469');
   await page.locator('#zone').selectOption('Arctic/Longyearbyen');
-  await page.locator('#confirm').check();
   await page.getByRole('button',{name:'Generate report'}).click();
   await expect(page.locator('#reportTitle')).toHaveText('December 2020');
   await expect(page.locator('#sheets > svg').nth(2)).toContainText('Arctic/Longyearbyen');
@@ -71,7 +69,6 @@ test('custom event name appears across the report',async({page})=>{
   await name.fill('  First concert & reunion  ');
   await page.locator('#date').fill('1999-05-20');
   await page.locator('#time').fill('19:30');
-  await page.getByLabel('Confirm this location').check();
   await page.getByRole('button',{name:'Generate report'}).click();
   await expect(page.locator('#reportTitle')).toHaveText('First concert & reunion · May 1999');
   await expect(page.locator('#sheets text').filter({hasText:/^First concert & reunion$/})).toHaveCount(3);
@@ -80,4 +77,17 @@ test('custom event name appears across the report',async({page})=>{
   await expect(name).toBeHidden();
   await page.getByRole('button',{name:'Generate report'}).click();
   await expect(page.locator('#reportTitle')).toHaveText('Wedding · May 1999');
+});
+
+
+test('require a selected location before generating and accept a dropped pin directly',async({page})=>{
+  await page.goto('/');
+  await page.locator('#city').fill('Unselected search text');
+  await page.getByRole('button',{name:'Generate report'}).click();
+  await expect(page.locator('#error')).toContainText('Choose a location result');
+  await expect(page.locator('#kind')).not.toHaveText('YOUR REPORT');
+  await page.locator('#event-map .map-surface').click();
+  await expect(page.locator('#place')).toHaveText('Dropped pin');
+  await page.getByRole('button',{name:'Generate report'}).click();
+  await expect(page.locator('#kind')).toHaveText('YOUR REPORT');
 });

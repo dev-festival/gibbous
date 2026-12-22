@@ -6,7 +6,6 @@ for(const tab of ['Calendar','Artist reference']){
   test(tab+' downloads an aligned three-part leap-day card',async({page})=>{
     await page.goto('/',{waitUntil:'domcontentloaded'});
     await page.locator('#date').fill('2004-02-29');
-    await page.locator('#confirm').check();
     await page.getByRole('button',{name:'Generate report'}).click();
     await expect(page.locator('#reportTitle')).toContainText('February 2004');
 
