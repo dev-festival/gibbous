@@ -22,16 +22,19 @@
     box-shadow: 0 0 9px 5px white;
   }
 
-  .banner-heading { margin: 0 0 18px; }
-  .wordmark { display: block; width: clamp(178px, 27vw, 415px); height: auto; fill: currentColor; }
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .banner-heading { margin: 0 0 16px; }
+  .wordmark { display: block; margin: 0; font: 400 clamp(54px, 7.1vw, 96px)/.98 var(--font-sans); letter-spacing: -.045em; font-feature-settings: "ss07" 1; }
   .place, .clock, .meta, .chart-footer {
-    font: 12px/1.45 Consolas, "Courier New", monospace;
+    font: 13px/1.45 var(--font-mono);
     color: var(--slate);
   }
-  .clock { letter-spacing: .06em; }
+  .clock { letter-spacing: .025em; }
   .place { margin: 0 0 5px; }
-  .meta { margin: 8px 0 0; }
+  .meta { margin: 7px 0 0; display: flex; align-items: center; gap: 5px; }
+  #phase-symbol { font-size: 17px; line-height: 1; }
+  .chart-graphic text { font-family: var(--font-mono); }
+  .chart-date { font-size: 10px; letter-spacing: -.01em; }
+  .chart-graphic text[font-weight="bold"] { font-weight: 500; }
   .chart {
     margin: 0;
     position: absolute;
@@ -58,7 +61,7 @@
   @media (max-width: 760px) {
     & { min-height: 330px; }
     .reading { margin: calc(49px - var(--wordmark-lift)) 18px 0 clamp(24px, 6vw, 104px); }
-    .wordmark { width: clamp(164px, 38vw, 275px); max-width: 100%; }
+    .wordmark { font-size: clamp(48px, 9vw, 68px); }
 
     .chart-graphic { width: max(111%, 710px); left: calc(50% - max(57%, 360px)); transform: none; }
     .hour-labels { transform: translateX(76px); }
@@ -69,6 +72,6 @@
     .chart-footer { gap: 4px 10px; }
     .place, .clock, .meta, .chart-footer { font-size: 10px; }
   }
-  #banner-message { margin: 3px 0; font: 12px/1.4 Consolas, monospace; background: white; }
+  #banner-message { margin: 3px 0; font: 12px/1.4 var(--font-mono); background: white; }
   #banner-message:empty { display: none; }
 }

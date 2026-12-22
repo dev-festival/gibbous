@@ -1,6 +1,10 @@
 import {calculate, eventKeys, local, lunar, phaseName, possibleInstants, zones} from './astronomy.mjs';
 import {chartGeometry, num, phaseSymbol, txt, mono, center} from './geometry.mjs';
+import {lunarWordmarkPath, wordmarkMarkup} from './wordmark.mjs';
+import {updateLunarFavicon} from './favicon.mjs';
 
+const phaseGlyphs = ['New moon', 'Waxing crescent', 'First quarter', 'Waxing gibbous',
+  'Full moon', 'Waning gibbous', 'Last quarter', 'Waning crescent'];
 const radius = 10;
 const dateOffsets = Array.from({length: radius * 2 + 1}, (_, index) => index - radius);
 const daySpacing = 41;
@@ -11,6 +15,9 @@ const hourBottom = hourTop + hourHeight;
 export function startBanner() {
   const el = id => document.getElementById(id);
   const chart = el('chart-data');
+  const wordmark = el('banner-heading').querySelector('.wordmark');
+  wordmark.innerHTML = wordmarkMarkup(75, 135);
+  const wordmarkPhase = wordmark.querySelector('.wordmark-phase');
   const message = el('banner-message');
   const monthly = new Map();
   let location;
@@ -52,6 +59,8 @@ export function startBanner() {
     if (zone !== renderedZone) monthly.clear();
     const today = local(minute * 60000, zone);
     const nowPhase = lunar(today.valueOf());
+    wordmarkPhase.setAttribute('d', lunarWordmarkPath(nowPhase.lit, nowPhase.angle));
+    updateLunarFavicon(nowPhase.lit, nowPhase.angle);
     const dates = dateOffsets.map(offset => today.clone().add(offset, 'day'));
     const markers = dates.map((date, index) => {
       const offset = dateOffsets[index];
@@ -78,7 +87,9 @@ export function startBanner() {
     el('banner-legend').hidden = !lines;
     el('clock').dateTime = today.format();
     el('clock').textContent = 'NOW · ' + today.format('DD MMM YYYY · HH:mm z').toUpperCase();
-    el('phase').textContent = phaseName(nowPhase.angle)+' · '+nowPhase.lit.toFixed(1)+'% illuminated';
+    const phase = phaseName(nowPhase.angle);
+    el('phase-symbol').textContent = String.fromCodePoint(0x1F311 + phaseGlyphs.indexOf(phase)) + '\uFE0E';
+    el('phase').textContent = phase+' · '+nowPhase.lit.toFixed(1)+'% illuminated';
     renderedMinute = renderKey;
     renderedZone = zone;
   }

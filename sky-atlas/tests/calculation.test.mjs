@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import {calculate,referenceInput,possibleInstants,local} from '../astronomy.mjs';
 import {chartGeometry} from '../geometry.mjs';
 import {pages} from '../pages.mjs';
+import {lunarWordmarkPath, wordmarkPhases} from '../wordmark.mjs';
+import {lunarFaviconSvg, lunarFaviconUrl} from '../favicon.mjs';
+import {readFileSync} from 'node:fs';
 const iso=ms=>new Date(ms).toISOString();
 test('curve endpoints, monotonic control points, wraps and signed clock steps',()=>{
   for(const [date,lat,lon,zone,shift] of [
@@ -90,3 +93,24 @@ test('range validation and a skipped local calendar day',()=>{
   assert.equal(r.days[29].noon,null);assert.equal(r.days[29].events.rise.length,0);
 });
 
+
+
+test('lunar wordmark keeps its outline while the illuminated counter follows the lunar cycle',()=>{
+  const disk = lunarWordmarkPath(0,0);
+  assert.equal(lunarWordmarkPath(0,359),disk);
+  assert.ok(wordmarkPhases.every(({lit,angle})=>lunarWordmarkPath(lit,angle).startsWith(disk)));
+  assert.deepEqual(wordmarkPhases.map(({lit})=>Math.round(lit)),[0,15,50,85,100,85,50,15]);
+  assert.match(lunarWordmarkPath(50,90),/A 190 213 0 0 1 280 483 L 280 57/);
+  assert.match(lunarWordmarkPath(50,270),/A 190 213 0 0 0 280 483 L 280 57/);
+  assert.match(lunarWordmarkPath(100,180),/A 190 213 0 0 0 280 483 A 190 213 0 0 0 280 57/);
+  assert.notEqual(lunarWordmarkPath(80,130),lunarWordmarkPath(81,131));
+});
+
+
+test('lunar favicon represents all eight phases and has an identical static fallback',()=>{
+  const icons = wordmarkPhases.map(({lit,angle})=>lunarFaviconSvg(lit,angle));
+  assert.equal(new Set(icons).size,8);
+  assert.ok(icons.every(icon=>icon.includes('viewBox="0 0 64 64"') && icon.includes('fill-rule="evenodd"')));
+  assert.equal(decodeURIComponent(lunarFaviconUrl(75,135).split(',')[1]),lunarFaviconSvg(75,135));
+  assert.equal(readFileSync(new URL('../public/favicon.svg',import.meta.url),'utf8'),lunarFaviconSvg(75,135));
+});

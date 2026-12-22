@@ -1,0 +1,15 @@
+/* Gibbous 0.2 — OFL-licensed, self-hosted type. */
+@font-face { font-family: "Gibbous Sans"; src: url("GibbousSans-Light.woff2") format("woff2"); font-weight: 300; font-display: swap; }
+@font-face { font-family: "Gibbous Sans"; src: url("GibbousSans-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Gibbous Sans"; src: url("GibbousSans-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Gibbous Sans"; src: url("GibbousSans-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Gibbous Mono"; src: url("GibbousMono-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Gibbous Mono"; src: url("GibbousMono-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+:root {
+  --font-sans: "Gibbous Sans", system-ui, sans-serif;
+  --font-mono: "Gibbous Mono", Consolas, monospace;
+}
+
+/* Match the live o to the regular font's advance, bounds and baseline. */
+.wordmark-o { display: inline-block; width: .56em; height: .54em; vertical-align: -.012em; margin-inline-end: -.045em; }
+.wordmark-o-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
