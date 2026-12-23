@@ -1,7 +1,8 @@
 import {zipSync,strToU8} from 'fflate';
+import {defaultPalette,partColors,partKeys} from './card-palette.mjs';
+import {finishLabel,filamentFinish} from './filament-finish.mjs';
+import {esc} from './geometry.mjs';
 
-const names=['Card body','Event location','Sky Atlas'];
-const colors=['#313C38','#78A69B','#F3EBD5'];
 const core='http://schemas.microsoft.com/3dmanufacturing/core/2015/02';
 const modelType='application/vnd.ms-package.3dmanufacturing-3dmodel+xml';
 const relationshipType='http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel';
@@ -23,11 +24,20 @@ function meshXML(faces) {
   return '<mesh><vertices>'+vertices.join('')+'</vertices><triangles>'+triangles.join('')+'</triangles></mesh>';
 }
 
-export function packageCard(parts,width,height) {
+export function packageCard(parts,width,height,palette=defaultPalette,filaments={}) {
+  const names=parts.length===2 ? ['Card body','Sky Atlas'] : ['Card body','Event location','Sky Atlas'];
+  const colors=partColors(parts,palette);
+  const keys=partKeys(parts);
+  const materialNames=names.map((name,i)=>{
+    const filament=filaments[keys[i]];
+    if(!filament?.name)return name;
+    const finish=filament.source==='custom' && filamentFinish(filament)!=='satin'?finishLabel(filament):'';
+    return [name,filament.brand,filament.material,filament.name,filament.sku,finish].filter(Boolean).join(' · ');
+  });
   const objects=parts.map((faces,i)=>`<object id="${i+1}" type="model" name="${names[i]}" pid="5" pindex="${i}">${meshXML(faces)}</object>`);
   const model=`<model xmlns="${core}" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021" unit="millimeter" xml:lang="en-US">
     <metadata name="Title">Gibbous sky card</metadata>
-    <resources><basematerials id="5">${names.map((name,i)=>`<base name="${name}" displaycolor="${colors[i]}FF"/>`).join('')}</basematerials>
+    <resources><basematerials id="5">${materialNames.map((name,i)=>`<base name="${esc(name)}" displaycolor="${colors[i]}FF"/>`).join('')}</basematerials>
     ${objects.join('')}<object id="4" type="model" name="Gibbous sky card"><components>
     ${parts.map((_,i)=>`<component objectid="${i+1}"/>`).join('')}</components></object></resources>
     <build><item objectid="4" transform="1 0 0 0 1 0 0 0 1 ${Math.max((256-width)/2,56)} ${(256-height)/2} 0"/></build></model>`;

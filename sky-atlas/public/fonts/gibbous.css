@@ -24,3 +24,18 @@
 .wordmark-o { display: inline-block; width: .56em; height: .54em; vertical-align: -.012em; margin-inline-end: -.045em; }
 .wordmark-illumination { fill: var(--brand-gold); }
 .wordmark-o-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@font-face { font-family: InterPrint; src: url("Inter-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: InterPrint; src: url("Inter-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+
+@font-face { font-family: GibbousPrint; src: url("GibbousSans-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: GibbousPrint; src: url("GibbousSans-SemiBold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+
+@font-face { font-family: SkyAtlasScriptPrint; src: url("SkyAtlasScript-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: SkyAtlasScriptPrint; src: url("SkyAtlasScript-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+
+@font-face { font-family: LibreBaskervillePrint; src: url("LibreBaskerville-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: LibreBaskervillePrint; src: url("LibreBaskerville-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+
+@font-face { font-family: SpaceMonoPrint; src: url("SpaceMono-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: SpaceMonoPrint; src: url("SpaceMono-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }

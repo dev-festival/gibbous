@@ -3,11 +3,54 @@ import lookupTimeZone from '@photostructure/tz-lookup';
 import {cityMap} from './city-map.mjs';
 import {calculate,referenceInput,possibleInstants,local,zones} from './astronomy.mjs';
 import {pages,pageNames} from './pages.mjs';
-import {coordinates} from './geometry.mjs';
+import {coordinates,eventDetail} from './geometry.mjs';
+import {mapArtwork} from './print-map.mjs';
+import {defaultTypography} from './typography.mjs';
+import {loadTypography,registerPdfFonts} from './font-rendering.mjs';
+import {createFilamentPicker} from './filament-picker.mjs';
 import {startBanner} from './banner.mjs';
 import cities from 'city-timezones/data/cityMap.json';
 const el=id=>document.getElementById(id);
-let report, selected=0, cityChosen=true, matchButtons=[];
+const tray=el('controlsTray'), trayTrigger=el('openControls');
+const overlayTray=matchMedia('(max-width:1099px)');
+let controlsOpen=false;
+function updateTrayLayout(){
+  const overlay=controlsOpen && overlayTray.matches;
+  el('controlsBackdrop').hidden=!overlay;
+  document.querySelector('.workspace').inert=overlay;
+}
+function setControls(open){
+  controlsOpen=open;
+  document.body.classList.toggle('controls-open',open);
+  tray.inert=!open;
+  tray.setAttribute('aria-hidden',String(!open));
+  trayTrigger.setAttribute('aria-expanded',String(open));
+  updateTrayLayout();
+  (open?el('closeControls'):trayTrigger).focus({preventScroll:true});
+}
+trayTrigger.onclick=()=>setControls(true);
+el('closeControls').onclick=()=>setControls(false);
+el('controlsBackdrop').onclick=()=>setControls(false);
+overlayTray.addEventListener('change',updateTrayLayout);
+const trayContent=tray.querySelector('.tray-content');
+for(const button of tray.querySelectorAll('[data-control-section]')){
+  button.onclick=()=>{
+    const section=el(button.dataset.controlSection);
+    trayContent.scrollTo({top:trayContent.scrollTop+section.getBoundingClientRect().top-trayContent.getBoundingClientRect().top,
+      behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  };
+}
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape' && controlsOpen && !el('filamentDialog').open){
+    event.preventDefault();
+    setControls(false);
+  }
+});
+
+let report, selected=0, selectedChart=0, cityChosen=true, matchButtons=[];
+let generatedMap=true, mapSnapshot, mapRequest=0;
+let modelCache=new Map(), modelRequest=0, printViewer, displayedReport, displayedArtist, displayedTypography;
+let typography=defaultTypography;
 const catalog=[{city:'Lawrenceville',province:'Georgia',country:'USA',lat:referenceInput.lat,lng:referenceInput.lon,timezone:referenceInput.zone},...cities.filter(c=>zones.includes(c.timezone))];
 const findCities = createCitySearch(catalog, zones);
 const syncBanner = startBanner();
@@ -16,25 +59,163 @@ const {markEvent, printView} = cityMap(el('event-map'), el('map-background'), (l
   setCity({city:'', label:'Dropped pin', lat, lng}, false);
 });
 const tabButtons=[...el('tabs').querySelectorAll('button')];
+function mapEnabled(){ return generatedMap; }
+function markPending(){
+  if(!report)return;
+  el('kind').textContent='PREVIOUS PREVIEW';
+  el('pendingReport').hidden=false;
+}
+function customization(){
+  return Object.fromEntries(['title','subtitle','eventDetail'].map(id=>[id,el(id).value.trim()]));
+}
+function updatePreview(){
+  const month=report.monthName+' '+report.year, input=report.input;
+  el('sheets').innerHTML=pages(report,{withMap:mapEnabled(),typography}).join('');
+  el('title').placeholder=report.monthName+' / '+report.year;
+  el('eventDetail').placeholder=eventDetail({...input,eventDetail:''});
+  el('reportTitle').textContent=input.title || (input.eventName && input.eventType!=='Birth' ? input.eventName+' · '+month : month);
+  selectPage(selected);
+}
+const filamentPicker=createFilamentPicker((colors,filaments)=>printViewer?.setMaterials(colors,filaments));
+function palette(){return filamentPicker.palette();}
+function updateTypography(){
+  const next={fontFamily:el('fontFamily').value,fontWeight:el('fontWeight').valueAsNumber,titleSize:el('titleSize').valueAsNumber,titleAlign:el('titleAlign').value,subtitleSize:el('subtitleSize').valueAsNumber};
+  if(Object.keys(next).every(key=>next[key]===typography[key]))return;
+  typography=next;
+  modelCache=new Map();
+  updatePreview();
+}
+for(const id of ['fontWeight','titleSize','subtitleSize']){
+  el(id).oninput=()=>{el(id+'Value').textContent=el(id).value+'%';};
+  el(id).onchange=updateTypography;
+}
+el('fontFamily').onchange=updateTypography;
+el('titleAlign').onchange=updateTypography;
+function modelFor(artist,svg){
+  const cache=modelCache, settings=typography;
+  if(cache.has(artist))return cache.get(artist).promise;
+  const entry={ready:false};
+  entry.promise=Promise.all([mapSnapshot,import('./card.mjs')]).then(async([view,{cardModel}])=>{
+    const model=await cardModel(svg,artist,view,settings);
+    entry.ready=true;
+    return {model,view};
+  });
+  cache.set(artist,entry);
+  entry.promise.catch(()=>{if(cache.get(artist)===entry)cache.delete(artist);});
+  return entry.promise;
+}
+async function refreshModel(request){
+  const captured=report, artist=selectedChart===1, settings=typography;
+  const svg=el('sheets').children[selectedChart].cloneNode(true);
+  try{
+    const [{model,view},{createPrintViewer}]=await Promise.all([
+      modelFor(artist,svg),import('./print-viewer.mjs')
+    ]);
+    if(request!==modelRequest || selected!==4)return;
+    printViewer??=createPrintViewer(el('modelCanvas'),el('modelLightAngle').valueAsNumber,el('modelLightElevation').valueAsNumber);
+    printViewer.setModel(model,palette(),filamentPicker.selections());
+    displayedReport=captured;
+    displayedArtist=artist;
+    displayedTypography=settings;
+    el('modelDimensions').textContent=model.width+' × '+model.height+' × 2.6 mm'+(view && view.features===null?' · Offline map':'');
+    el('modelStatus').textContent='';
+  }catch(e){
+    if(request===modelRequest && selected===4)el('modelStatus').textContent='3D preview unavailable. '+e.message;
+  }
+}
+function queueModel(){
+  const request=++modelRequest, artist=selectedChart===1;
+  const sameLayout=displayedReport===report && displayedArtist===artist;
+  if(sameLayout && displayedTypography===typography){
+    el('modelStatus').textContent='';
+    return;
+  }
+  el('modelStatus').classList.toggle('model-updating',sameLayout);
+  el('modelStatus').textContent=modelCache.get(artist)?.ready?'':sameLayout?'Updating typography…':'Preparing 3D print…';
+  refreshModel(request);
+}
+for(const [id,view] of [['modelFront','front'],['modelBack','back'],['modelReset','reset']])
+  el(id).onclick=()=>printViewer?.setView(view);
+function updateLighting(){
+  const degrees=el('modelLightAngle').valueAsNumber, elevation=el('modelLightElevation').valueAsNumber;
+  el('modelLightValue').textContent=degrees+'°';
+  el('modelElevationValue').textContent=elevation+'°';
+  printViewer?.setLighting(degrees,elevation);
+}
+el('modelLightAngle').oninput=updateLighting;
+el('modelLightElevation').oninput=updateLighting;
+el('modelLayout').onchange=()=>{
+  selectedChart=Number(el('modelLayout').value);
+  queueModel();
+};
+function mapCanvas(view,artist,settings=typography){
+  return mapArtwork(view,artist?150:194,238,8,false,settings);
+}
+async function refreshMap(){
+  const request=++mapRequest, artist=selectedChart===1, settings=typography;
+  el('mapImage').hidden=true;
+  el('mapStatus').textContent='Preparing map preview…';
+  try{
+    const [view]=await Promise.all([mapSnapshot,loadTypography(settings)]);
+    if(request!==mapRequest)return;
+    el('mapImage').src=mapCanvas(view,artist,settings).toDataURL();
+    el('mapImage').hidden=false;
+    el('mapStatus').textContent=view.features===null ? 'Offline coastline map · '+(artist?'Artist reference':'Calendar')+' back' : (artist?'Artist reference':'Calendar')+' back';
+  }catch(e){
+    if(request===mapRequest)el('mapStatus').textContent=e.message;
+  }
+}
 function selectPage(n){
+  if(selected===4 && n!==4)++modelRequest;
   selected=n;
+  if(n<2)selectedChart=n;
   el('print-card').hidden=n===2;
   el('print-status').textContent='';
-  [...el('sheets').children].forEach((s,i)=>s.toggleAttribute('hidden',i!==n));
+  el('mapPreview').hidden=n!==3;
+  el('printPreview').hidden=n!==4;
+  el('modelControls').hidden=n!==4;
+  el('sheets').hidden=n>=3;
+  [...el('sheets').children].forEach((s,i)=>s.toggleAttribute('hidden',i!==n && !(n>=3 && i===selectedChart)));
   tabButtons.forEach((b,i)=>i===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  el('pageLabel').textContent=pageNames[n];
+  el('pageLabel').textContent=n===4?'3D print preview':n===3?'Location map · card back':pageNames[n];
+  if(n===3)refreshMap();
+  if(n===4){
+    el('modelLayout').value=String(selectedChart);
+    queueModel();
+  }
 }
-tabButtons.forEach((b,i)=>b.onclick=()=>selectPage(i));
+tabButtons.forEach((b,i)=>b.onclick=()=>{
+  selectPage(i);
+  document.querySelector('.preview').scrollIntoView({block:'start',behavior:'instant'});
+});
+function updateMapOption(){
+  el('mapTab').hidden=!mapEnabled();
+  filamentPicker.setMapEnabled(mapEnabled());
+  el('pageCount').textContent='US Letter · '+(mapEnabled()?4:3)+' pages';
+  el('3mf').textContent=mapEnabled()?'Download map card 3MF':'Download card 3MF';
+  el('cardInstructions').textContent=mapEnabled()
+    ? '3MF · Assign filaments to Card body, Event location and Sky Atlas in Bambu Studio. Print map-side down at 0.20 mm. STL · Front only, change filament at layer 11.'
+    : '3MF · Assign filaments to Card body and Sky Atlas. STL · Change filament at layer 11.';
+  if(!mapEnabled() && selected===3)selectPage(selectedChart);
+}
+el('includeMap').onchange=markPending;
+for(const id of ['title','subtitle','eventDetail'])el(id).oninput=markPending;
+el('event-map').addEventListener('mapframechange',()=>{
+  if(mapEnabled() || el('includeMap').checked)markPending();
+});
 function showReport(input,example=false){
-  const next=calculate(input);
-  const svgs=pages(next);
-  el('sheets').innerHTML=svgs.join('');
-  report=next;
+  report=calculate({...input,...customization()});
+  generatedMap=el('includeMap').checked;
+  // Freeze the map and all mesh inputs together when the report is generated.
+  mapSnapshot=generatedMap?printView(report.input):Promise.resolve(null);
+  mapSnapshot.catch(()=>{}); // The preview/export surfaces any map error when requested.
+  modelCache=new Map();
+  if(selected!==4)selected=0;
   el('kind').textContent=example?'REFERENCE PREVIEW':'YOUR REPORT';
-  const month=next.monthName+' '+next.year;
-  el('reportTitle').textContent=input.eventName && input.eventType!=='Birth' ? input.eventName+' · '+month : month;
-  selectPage(0);
-  el('status').textContent='Three-page report ready for '+input.place+'.';
+  el('pendingReport').hidden=true;
+  updateMapOption();
+  updatePreview();
+  el('status').textContent='Report ready for '+input.place+'.';
 }
 function clearResults(){
   clearTimeout(searchTimer);
@@ -51,7 +232,7 @@ function details(recenter = true){
   el('timezone').textContent=el('zone').value;
 }
 function setCity(c, recenter = true){
-  if(report)el('kind').textContent='PREVIOUS PREVIEW';
+  markPending();
   el('city').value=c.city;
   const zone = c.timezone ?? lookupTimeZone(c.lat, c.lng);
   el('lat').value=c.lat;el('lon').value=c.lng;el('zone').value=zones.includes(zone) ? zone : '';
@@ -106,7 +287,7 @@ el('eventType').onchange=()=>{
 customEvent.oninput=()=>customEvent.setCustomValidity(
   customEvent.value && !customEvent.value.trim() ? 'Enter a custom event name.' : ''
 );
-el('form').oninput=()=>{if(report)el('kind').textContent='PREVIOUS PREVIEW';};
+el('form').oninput=markPending;
 el('form').onsubmit=e=>{
   e.preventDefault();
   if(!cityChosen){el('error').textContent='Choose a location result, drop a pin, or enter coordinates manually.';return;}
@@ -118,14 +299,24 @@ el('form').onsubmit=e=>{
   }catch(e){el('error').textContent=e.message||String(e);}
 };
 async function downloadCard(format){
-  const button=el(format), artist=selected===1, date=report.input.date;
-  const svg=el('sheets').children[selected].cloneNode(true);
+  const button=el(format), artist=selectedChart===1, captured=report, date=captured.input.date;
+  const svg=el('sheets').children[selectedChart].cloneNode(true);
+  const colors=palette(), selections=filamentPicker.selections(), settings=typography;
   button.disabled=true;
   el('print-status').textContent='Preparing card…';
   try {
-    const view=format==='3mf' ? await printView(report.input) : null;
-    const {cardSTL,card3MF}=await import('./card.mjs');
-    const blob=view ? await card3MF(svg,artist,view) : await cardSTL(svg,artist);
+    let blob, view;
+    if(format==='3mf'){
+      const [result,{packageCard}]=await Promise.all([
+        modelFor(artist,svg),import('./three-mf.mjs')
+      ]);
+      const {parts,width,height}=result.model;
+      view=result.view;
+      blob=packageCard(parts,width,height,colors,selections);
+    }else{
+      const {cardSTL}=await import('./card.mjs');
+      blob=await cardSTL(svg,artist,settings);
+    }
     const url=URL.createObjectURL(blob);
     const a=document.createElement('a');
     a.href=url;
@@ -139,29 +330,44 @@ async function downloadCard(format){
 }
 for(const format of ['stl','3mf']) el(format).onclick=()=>downloadCard(format);
 el('download').onclick=async()=>{
-  const button=el('download'), captured=report;
+  const button=el('download'), captured=report, withMap=mapEnabled(), artist=selectedChart===1, settings=typography;
   button.disabled=true;
   try{
+    const view=withMap?await mapSnapshot:null;
     const {jsPDF}=await import('jspdf');
     await import('svg2pdf.js');
     const doc=new jsPDF({unit:'pt',format:'letter',compress:true,putOnlyUsedFonts:true});
-    const title=[captured.input.eventName,captured.monthName+' '+captured.year,'Gibbous Sky Atlas'].filter(Boolean).join(' | ');
+    const title=[captured.input.title || captured.monthName+' '+captured.year,eventDetail(captured.input),'Gibbous Sky Atlas'].filter(Boolean).join(' | ');
     doc.setProperties({title,creator:'Gibbous'});
+    await registerPdfFonts(doc,settings);
     // Render from the captured report even if the user switches tabs during export.
     const holder=document.createElement('div');holder.style.cssText='position:fixed;left:-5000px;top:0;width:742px;pointer-events:none';
-    holder.innerHTML=pages(captured).join('');document.body.append(holder);
+    holder.innerHTML=pages(captured,{withMap,typography:settings}).join('');document.body.append(holder);
     try{
       for(const [i,svg] of [...holder.children].entries()){
         if(i)doc.addPage('letter');
         await doc.svg(svg,{x:0,y:0,width:612,height:792});
       }
     }finally{holder.remove();}
+    if(view){
+      const canvas=mapCanvas(view,artist,settings);
+      const width=(artist?150:194)*72/25.4,height=238*72/25.4;
+      doc.addPage('letter');
+      doc.addImage(canvas.toDataURL('image/png'),'PNG',(612-width)/2,(792-height)/2,width,height);
+      doc.setDrawColor(199,206,211);
+      doc.line(55,712,557,712);
+      doc.setFontSize(8);
+      doc.setTextColor(72,86,99);
+      doc.text('Location map / card back',55,731);
+      doc.text('04 / 04',557,731,{align:'right'});
+    }
     doc.save('Gibbous-'+captured.input.date+'.pdf');
-    el('status').textContent='Three-page PDF downloaded.';
+    el('status').textContent=(withMap?'Four':'Three')+'-page PDF downloaded.';
   }catch(e){el('error').textContent='PDF export failed: '+(e.message||e);}
   finally{button.disabled=false;}
 };
 el('eventType').onchange();
 setCity(catalog[0]);
 showReport(referenceInput,true);
+el('printTab').disabled=false;
 

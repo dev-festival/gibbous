@@ -87,7 +87,7 @@ export function createTerrain(frame, svg) {
   async function features() {
     const deadline=performance.now()+20000;
     while (!failed && !(frame.classList.contains('terrain-ready') && map.areTilesLoaded())) {
-      if(performance.now()>deadline) throw Error('Map tiles are still loading. Try again when the portal is ready.');
+      if(performance.now()>deadline) return null;
       await new Promise(resolve=>setTimeout(resolve,120));
     }
     if(failed) return null;

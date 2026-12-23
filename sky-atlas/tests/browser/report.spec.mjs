@@ -1,8 +1,9 @@
 import {test,expect} from '@playwright/test';
 import {mkdirSync,readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
-test('select a searched location, generate three sheets and open the downloaded PDF',async({page},testInfo)=>{
+test('select a searched location, generate sheets and open the downloaded PDF',async({page},testInfo)=>{
   await page.goto('/');
+  await page.getByRole('button',{name:'Open controls',exact:true}).click();
   await page.locator('#city').fill('Lawrenceville');
   await page.locator('#matches button').filter({hasText:'Georgia'}).click();
   await expect(page.getByLabel('Confirm this location')).toHaveCount(0);
@@ -24,13 +25,14 @@ test('select a searched location, generate three sheets and open the downloaded 
   await file.saveAs(path);
   const bytes=readFileSync(path);
   expect(bytes.subarray(0,5).toString()).toBe('%PDF-');
-  expect(bytes.toString('latin1').match(/\/Type \/Page\b/g)).toHaveLength(3);
+  expect(bytes.toString('latin1').match(/\/Type \/Page\b/g)).toHaveLength(4);
   const prefix=testInfo.outputPath('opened-page');
   execFileSync('pdftoppm',['-png','-scale-to','960',path,prefix]);
-  for(let i=1;i<=3;i++)expect(readFileSync(prefix+'-'+i+'.png').readUInt32BE(0)).toBe(0x89504e47);
+  for(let i=1;i<=4;i++)expect(readFileSync(prefix+'-'+i+'.png').readUInt32BE(0)).toBe(0x89504e47);
 });
 test('reject spring gap, resolve autumn fold and change birthplace',async({page})=>{
   await page.goto('/');
+  await page.getByRole('button',{name:'Open controls',exact:true}).click();
   await page.locator('#city').fill('New York');
   await page.locator('#matches button').first().click();
   await page.locator('#time').fill('02:30');
@@ -48,6 +50,7 @@ test('reject spring gap, resolve autumn fold and change birthplace',async({page}
 });
 test('manual coordinates generate a polar report with missing events',async({page})=>{
   await page.goto('/');
+  await page.getByRole('button',{name:'Open controls',exact:true}).click();
   await page.locator('#date').fill('2020-12-21');
   await page.locator('#manual summary').click();
   await page.locator('#lat').fill('78.2232');
@@ -61,6 +64,7 @@ test('manual coordinates generate a polar report with missing events',async({pag
 
 test('custom event name appears across the report',async({page})=>{
   await page.goto('/');
+  await page.getByRole('button',{name:'Open controls',exact:true}).click();
   const name=page.getByLabel('Custom event name');
   await expect(name).toBeHidden();
   await page.getByLabel('Event type').selectOption('Custom');
@@ -82,6 +86,7 @@ test('custom event name appears across the report',async({page})=>{
 
 test('require a selected location before generating and accept a dropped pin directly',async({page})=>{
   await page.goto('/');
+  await page.getByRole('button',{name:'Open controls',exact:true}).click();
   await page.locator('#city').fill('Unselected search text');
   await page.getByRole('button',{name:'Generate report'}).click();
   await expect(page.locator('#error')).toContainText('Choose a location result');
@@ -90,4 +95,36 @@ test('require a selected location before generating and accept a dropped pin dir
   await expect(page.locator('#place')).toHaveText('Dropped pin');
   await page.getByRole('button',{name:'Generate report'}).click();
   await expect(page.locator('#kind')).toHaveText('YOUR REPORT');
+});
+
+test('personalization and map toggle update the preview and exported PDF',async({page})=>{
+  await page.goto('/');
+  await page.getByRole('button',{name:'Open controls',exact:true}).click();
+  await page.getByLabel('Title',{exact:true}).fill('Barber shop A');
+  await page.getByRole('textbox',{name:'Subtitle (120 characters)'}).fill('Since 1987 & still cutting');
+  await page.getByLabel('Event detail').fill('Grand opening');
+  await expect(page.locator('#pendingReport')).toBeVisible();
+  await page.getByRole('button',{name:'Generate report'}).click();
+  await expect(page.locator('#sheets [data-custom-title]').first()).toHaveText('Barber shop A');
+  await expect(page.locator('#sheets [data-subtitle]').first()).toHaveText('Since 1987 & still cutting');
+  await expect(page.locator('#sheets [data-event-detail]').first()).toHaveText('Grand opening');
+  await page.getByRole('button',{name:'Map (back)'}).click();
+  await expect(page.locator('#mapImage')).toBeVisible();
+  await page.getByLabel('Include location map in PDF and 3MF').uncheck();
+  await expect(page.getByRole('button',{name:'Map (back)'})).toBeVisible();
+  await page.getByRole('button',{name:'Generate report'}).click();
+  await expect(page.getByRole('button',{name:'Map (back)'})).toBeHidden();
+  await expect(page.locator('#pageCount')).toHaveText('US Letter · 3 pages');
+  const pending=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Download PDF'}).click();
+  const download=await pending;
+  const bytes=readFileSync(await download.path());
+  expect(bytes.toString('latin1').match(/\/Type \/Page\b/g)).toHaveLength(3);
+  await page.getByLabel('Title',{exact:true}).clear();
+  await page.getByRole('textbox',{name:'Subtitle (120 characters)'}).clear();
+  await page.getByLabel('Event detail').clear();
+  await page.getByRole('button',{name:'Generate report'}).click();
+  await expect(page.locator('#sheets [data-custom-title]')).toHaveCount(0);
+  await expect(page.locator('#sheets [data-subtitle]')).toHaveCount(0);
+  await expect(page.locator('#sheets [data-event-detail]').first()).toHaveText('Birth');
 });

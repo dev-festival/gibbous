@@ -1,5 +1,7 @@
 import {contours} from 'd3-contour';
 import earcut from 'earcut';
+import {defaultTypography,printStroke,displayTypeface,bodyTypeface} from './typography.mjs';
+import {embeddedFontCSS,loadTypography} from './font-rendering.mjs';
 
 const base = 2, top = 2.6, pixelsPerMM = 8;
 
@@ -7,7 +9,7 @@ function preparePrintLabels(svg) {
   const title = svg.querySelector('[data-layer="heading"] text');
   // The paper title uses literal spaces for tracking. Use letter spacing on
   // the card so long months still fit with the heavier strokes.
-  title.textContent = title.textContent.split('/').map(s=>s.replaceAll(' ', '')).join('  /  ');
+  if (!title.hasAttribute('data-custom-title')) title.textContent = title.textContent.split('/').map(s=>s.replaceAll(' ', '')).join('  /  ');
   const fixedNoon = svg.querySelector('[data-layer="labels"] text:last-child');
   fixedNoon.setAttribute('x', 466);
   fixedNoon.setAttribute('text-anchor', 'end');
@@ -25,9 +27,34 @@ function preparePrintLabels(svg) {
   });
 }
 
+function fitLegendTypography(svg,body,typography) {
+  const legend=svg.querySelector('[data-layer="legend"]');
+  if(!legend)return;
+  const ctx=document.createElement('canvas').getContext('2d');
+  function fit(nodes,preferred){
+    ctx.font='400 '+preferred+'px '+body.family;
+    let size=preferred;
+    for(const node of nodes){
+      const available=148-Number(node.getAttribute('x'));
+      const lines=node.querySelector('tspan')
+        ? [node.firstChild.textContent,...[...node.querySelectorAll('tspan')].map(t=>t.textContent)]
+        : [node.textContent];
+      for(const line of lines){
+        const width=ctx.measureText(line).width;
+        const room=available-.45*Math.max(0,line.length-1)-printStroke(.65,typography);
+        if(width>0)size=Math.min(size,preferred*room/width);
+      }
+    }
+    for(const node of nodes)node.style.fontSize=size+'px';
+  }
+  fit(legend.querySelectorAll(':scope > g text'),12.5);
+  fit(legend.querySelectorAll(':scope > text[fill]'),14);
+  fit(legend.querySelectorAll(':scope > text:not([fill]):not(:first-child)'),14);
+}
+
 // Canvas coordinates have their origin at the upper left. The STL is face up
 // and reads from the same side as the screen preview.
-async function artwork(svg, artist) {
+async function artwork(svg, artist, typography=defaultTypography) {
   const width = artist ? 150 : 194, height = 238;
   svg.removeAttribute('hidden');
   svg.setAttribute('viewBox', artist ? '125 36 510 797' : '53 38 654 804');
@@ -35,20 +62,41 @@ async function artwork(svg, artist) {
   svg.setAttribute('height', height * pixelsPerMM);
   svg.querySelector('rect').remove();
   preparePrintLabels(svg);
+  const display=displayTypeface(typography), body=bodyTypeface(typography);
+  const [fonts]=await Promise.all([embeddedFontCSS(typography),loadTypography(typography)]);
+  fitLegendTypography(svg,body,typography);
   const style = document.createElementNS(svg.namespaceURI, 'style');
   style.textContent = `
+    ${fonts}
     line, path[stroke], circle { stroke: black !important; stroke-width: 1.7 !important; }
     [data-trace="moonrise"] { stroke-width: 3 !important; }
     /* One drawing unit is about 0.295 mm on either card. Match the
        twilight key and traces with 2.35 mm runs and a 0.77 mm width. */
     [stroke-dasharray="1 2.5"] { stroke-dasharray: 8 4; stroke-width: 2.6 !important; }
-    text { fill: black; stroke: black; stroke-width: .55; stroke-linejoin: round;
-      font: bold 15px Arial, sans-serif; letter-spacing: .45px; }
-    [data-layer="heading"] text:first-child { font-size: 36px; letter-spacing: 2px; }
-    [data-layer="heading"] text:nth-child(2) { font-size: 18px; }
+    text { fill: black; stroke: black; stroke-width: ${printStroke(.65,typography)}; stroke-linejoin: round;
+      font: 400 15px ${body.family}, sans-serif; letter-spacing: .45px; }
+    [data-layer="heading"] text:first-child:not([data-custom-title]) { font-size: var(--print-size); font-family: ${display.family}; letter-spacing: ${display.script?0:2}px; stroke-width: ${printStroke(.35,typography)}; }
+    [data-layer="heading"] text:nth-child(2) { font-size: ${body.mono?13:15}px; }
+    [data-custom-title], [data-subtitle], [data-event-detail] { font-family: ${display.family}; font-size: var(--print-size); letter-spacing: 0; }
+    [data-custom-title] { stroke-width: ${printStroke(.35,typography)}; }
+    [data-subtitle] { stroke-width: ${printStroke(.55,typography)}; letter-spacing: ${display.script?0:.2}px; }
     [data-layer="legend"] text { font-size: 14px; }
+    [data-layer="legend"] > g text { font-size: 12.5px; }
     [data-layer="legend"] > text:first-child { font-size: 17px; }
   `;
+  for (const label of svg.querySelectorAll('[data-title], [data-subtitle], [data-event-detail]')) {
+    const size=Number(label.getAttribute('font-size'));
+    let printSize=label.hasAttribute('data-event-detail') ? Math.min(15,size*1.3) : size;
+    if(label.hasAttribute('data-title')){
+      const ctx=document.createElement('canvas').getContext('2d');
+      ctx.font='400 '+printSize+'px '+display.family;
+      const tracking=!display.script && !label.hasAttribute('data-custom-title')?2:0;
+      const width=ctx.measureText(label.textContent).width;
+      const room=450-tracking*Math.max(0,label.textContent.length-1)-printStroke(.35,typography);
+      if(width>0)printSize=Math.min(printSize,printSize*room/width);
+    }
+    label.style.setProperty('--print-size', printSize+'px');
+  }
   svg.prepend(style);
   const canvas = document.createElement('canvas');
   canvas.width = width * pixelsPerMM;
@@ -148,8 +196,8 @@ function surfaceMeshes({width,height,polys},low,high,split) {
   return raised.concat(fieldSurface);
 }
 
-export async function cardSTL(svg, artist) {
-  const faces=surfaceMeshes(await artwork(svg,artist),base,top,false);
+export async function cardSTL(svg, artist, typography=defaultTypography) {
+  const faces=surfaceMeshes(await artwork(svg,artist,typography),base,top,false);
   const bytes = new ArrayBuffer(84+50*faces.length), out=new DataView(bytes);
   out.setUint32(80,faces.length,true);
   faces.forEach(([a,b,c],i)=>{
@@ -164,12 +212,16 @@ export async function cardSTL(svg, artist) {
   return new Blob([bytes],{type:'model/stl'});
 }
 
-export async function card3MF(svg,artist,view) {
-  const [{mapArtwork},{packageCard}]=await Promise.all([import('./print-map.mjs'),import('./three-mf.mjs')]);
-  const front=await artwork(svg,artist);
+export async function cardModel(svg,artist,view,typography=defaultTypography) {
+  const {mapArtwork}=await import('./print-map.mjs');
+  const front=await artwork(svg,artist,typography);
   const {width,height}=front;
   const chart=surfaceMeshes(front,base,top,true).raised;
-  const mapPolys=canvasContours(mapArtwork(view,width,height,pixelsPerMM));
+  if (!view) {
+    const plate=surfaceMeshes({width,height,polys:[]},base,top,false);
+    return {parts:[plate,chart],width,height};
+  }
+  const mapPolys=canvasContours(mapArtwork(view,width,height,pixelsPerMM,true,typography));
   const {raised:inlay,fieldSurface}=surfaceMeshes({width,height,polys:mapPolys},0,.4,true);
   // The inlay's ceiling and side walls bound the matching pocket in the body.
   const body=fieldSurface.map(face=>face.reverse());
@@ -183,5 +235,12 @@ export async function card3MF(svg,artist,view) {
   }
   const upper=plate.map(p=>[...p,base]);
   body.push([upper[0],upper[1],upper[2]],[upper[0],upper[2],upper[3]]);
-  return packageCard([body,inlay,chart],width,height);
+  return {parts:[body,inlay,chart],width,height};
+}
+
+export async function card3MF(svg,artist,view,palette,typography=defaultTypography) {
+  const [{parts,width,height},{packageCard}]=await Promise.all([
+    cardModel(svg,artist,view,typography),import('./three-mf.mjs')
+  ]);
+  return packageCard(parts,width,height,palette);
 }

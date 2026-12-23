@@ -4,6 +4,7 @@ import {mkdirSync,readFileSync} from 'node:fs';
 for (const [tab,width] of [['Calendar',194],['Artist reference',150]]) {
   test(tab+' exports a closed, face-up two-height card',async({page})=>{
     await page.goto('/');
+    await page.getByRole('button',{name:'Open controls',exact:true}).click();
     await page.locator('#tabs').getByRole('button',{name:tab,exact:true}).click();
     const pending=page.waitForEvent('download');
     await page.getByRole('button',{name:'Download card STL'}).click();

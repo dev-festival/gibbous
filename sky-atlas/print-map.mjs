@@ -1,15 +1,16 @@
 import coast from './world.svg?raw';
 import {projectLatitude} from './terrain-map.mjs';
+import {defaultTypography,printStroke,bodyTypeface} from './typography.mjs';
 
 // Draw in millimeters as seen from the back, mirrored once onto the build plate.
-export function mapArtwork(view, cardWidth, cardHeight, resolution) {
+export function mapArtwork(view, cardWidth, cardHeight, resolution, mirrored=true, typography=defaultTypography) {
   const canvas=document.createElement('canvas');
   canvas.width=cardWidth*resolution;
   canvas.height=cardHeight*resolution;
   const ctx=canvas.getContext('2d');
   ctx.fillStyle='white';
   ctx.fillRect(0,0,canvas.width,canvas.height);
-  ctx.setTransform(-resolution,0,0,resolution,canvas.width,0);
+  ctx.setTransform(mirrored?-resolution:resolution,0,0,resolution,mirrored?canvas.width:0,0);
   const scale=Math.min((cardWidth-18)/view.width,(cardHeight-32)/view.height);
   const w=view.width*scale,h=view.height*scale;
   ctx.translate((cardWidth-w)/2,(cardHeight-h)/2-4);
@@ -66,9 +67,15 @@ export function mapArtwork(view, cardWidth, cardHeight, resolution) {
   ctx.lineWidth=.85;
   ctx.strokeRect(0,0,w,h);
   ctx.fillStyle='black';ctx.textAlign='center';
-  ctx.font='bold 4.5px Arial, sans-serif';
-  ctx.fillText(view.lat.toFixed(4)+'°  /  '+view.lon.toFixed(4)+'°',w/2,h+6);
-  ctx.font='bold 3.8px Arial, sans-serif';
-  ctx.fillText(view.features===null ? 'Natural Earth' : '© MapTiler   © OpenStreetMap contributors',w/2,h+11,cardWidth-10);
+  const family=bodyTypeface(typography).family;
+  ctx.font='400 4.5px '+family+', sans-serif';
+  ctx.lineWidth=printStroke(.18,typography);
+  const coordinates=view.lat.toFixed(4)+'°  /  '+view.lon.toFixed(4)+'°';
+  ctx.strokeText(coordinates,w/2,h+6);
+  ctx.fillText(coordinates,w/2,h+6);
+  ctx.font='400 3.8px '+family+', sans-serif';
+  const attribution=view.features===null ? 'Natural Earth' : '© MapTiler   © OpenStreetMap contributors';
+  ctx.strokeText(attribution,w/2,h+11,cardWidth-10);
+  ctx.fillText(attribution,w/2,h+11,cardWidth-10);
   return canvas;
 }

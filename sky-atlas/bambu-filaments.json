@@ -1,0 +1,2904 @@
+{
+  "source": "https://raw.githubusercontent.com/bambulab/BambuStudio/master/resources/profiles/BBL/filament/filaments_color_codes.json",
+  "retrieved": "2026-12-22",
+  "filaments": [
+    {
+      "id": "bambu-GFA00-10300",
+      "brand": "Bambu Lab",
+      "material": "PLA Basic",
+      "name": "Orange",
+      "sku": "10300",
+      "hex": "#FF6A13",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA00-10301",
+      "brand": "Bambu Lab",
+      "material": "PLA Basic",
+      "name": "Pumpkin Orange",
+      "sku": "10301",
+      "hex": "#FF9016",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA00-10602",
+      "brand": "Bambu Lab",
+      "material": "PLA Basic",
+      "name": "Blue Gray",
+      "sku": "10602",
+      "hex": "#5B6579",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA00-10604",
+      "brand": "Bambu Lab",
+      "material": "PLA Basic",
+      "name": "Cobalt Blue",
+      "sku": "10604",
+      "hex": "#0056B8",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA00-10605",
+      "brand": "Bambu Lab",
+      "material": "PLA Basic",
+      "name": "Turquoise",
+      "sku": "10605",
+      "hex": "#00B1B7",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA00-10603",
+      "brand": "Bambu Lab",
+      "material": "PLA Basic",
+      "name": "Cyan",
+      "sku": "10603",
+      "hex": "#0086D6",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA00-10601",
+      "brand": "Bambu Lab",
+      "material": "PLA Basic",
+      "name": "Blue",
+      "sku": "10601",
+      "hex": "#0A2989",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA00-10103",
+      "brand": "Bambu Lab",
+      "material": "PLA Basic",
+      "name": "Gray",
+      "sku": "10103",
+      "hex": "#8E9089",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA00-10102",
+      "brand": "Bambu Lab",
+      "material": "PLA Basic",
+      "name": "Silver",
+      "sku": "10102",
+      "hex": "#A6A9AA",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA00-10104",
+      "brand": "Bambu Lab",
+      "material": "PLA Basic",
+      "name": "Light Gray",
+      "sku": "10104",
+      "hex": "#D1D3D5",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA00-10105",
+      "brand": "Bambu Lab",
+      "material": "PLA Basic",
+      "name": "Dark Gray",
+      "sku": "10105",
+      "hex": "#545454",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA00-10502",
+      "brand": "Bambu Lab",
+      "material": "PLA Basic",
+      "name": "Mistletoe Green",
+      "sku": "10502",
+      "hex": "#3F8E43",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA00-10503",
+      "brand": "Bambu Lab",
+      "material": "PLA Basic",
+      "name": "Bright Green",
+      "sku": "10503",
+      "hex": "#BECF00",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA00-10501",
+      "brand": "Bambu Lab",
+      "material": "PLA Basic",
+      "name": "Bambu Green",
+      "sku": "10501",
+      "hex": "#00AE42",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA00-10101",
+      "brand": "Bambu Lab",
+      "material": "PLA Basic",
+      "name": "Black",
+      "sku": "10101",
+      "hex": "#000000",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA00-10800",
+      "brand": "Bambu Lab",
+      "material": "PLA Basic",
+      "name": "Brown",
+      "sku": "10800",
+      "hex": "#9D432C",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA00-10802",
+      "brand": "Bambu Lab",
+      "material": "PLA Basic",
+      "name": "Cocoa Brown",
+      "sku": "10802",
+      "hex": "#6F5034",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA00-10201",
+      "brand": "Bambu Lab",
+      "material": "PLA Basic",
+      "name": "Beige",
+      "sku": "10201",
+      "hex": "#F7E6DE",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA00-10203",
+      "brand": "Bambu Lab",
+      "material": "PLA Basic",
+      "name": "Pink",
+      "sku": "10203",
+      "hex": "#F55A74",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA00-10701",
+      "brand": "Bambu Lab",
+      "material": "PLA Basic",
+      "name": "Indigo Purple",
+      "sku": "10701",
+      "hex": "#482960",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA00-10700",
+      "brand": "Bambu Lab",
+      "material": "PLA Basic",
+      "name": "Purple",
+      "sku": "10700",
+      "hex": "#5E43B7",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA00-10202",
+      "brand": "Bambu Lab",
+      "material": "PLA Basic",
+      "name": "Magenta",
+      "sku": "10202",
+      "hex": "#EC008C",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA00-10200",
+      "brand": "Bambu Lab",
+      "material": "PLA Basic",
+      "name": "Red",
+      "sku": "10200",
+      "hex": "#C12E1F",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA00-10205",
+      "brand": "Bambu Lab",
+      "material": "PLA Basic",
+      "name": "Maroon Red",
+      "sku": "10205",
+      "hex": "#9D2235",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA00-10204",
+      "brand": "Bambu Lab",
+      "material": "PLA Basic",
+      "name": "Hot Pink",
+      "sku": "10204",
+      "hex": "#F5547C",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA00-10100",
+      "brand": "Bambu Lab",
+      "material": "PLA Basic",
+      "name": "Jade White",
+      "sku": "10100",
+      "hex": "#FFFFFF",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA00-10400",
+      "brand": "Bambu Lab",
+      "material": "PLA Basic",
+      "name": "Yellow",
+      "sku": "10400",
+      "hex": "#F4EE2A",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA00-10402",
+      "brand": "Bambu Lab",
+      "material": "PLA Basic",
+      "name": "Sunflower Yellow",
+      "sku": "10402",
+      "hex": "#FEC600",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA00-10801",
+      "brand": "Bambu Lab",
+      "material": "PLA Basic",
+      "name": "Bronze",
+      "sku": "10801",
+      "hex": "#847D48",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA00-10401",
+      "brand": "Bambu Lab",
+      "material": "PLA Basic",
+      "name": "Gold",
+      "sku": "10401",
+      "hex": "#E4BD68",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA01-11300",
+      "brand": "Bambu Lab",
+      "material": "PLA Matte",
+      "name": "Mandarin Orange",
+      "sku": "11300",
+      "hex": "#F99963",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA01-11603",
+      "brand": "Bambu Lab",
+      "material": "PLA Matte",
+      "name": "Sky Blue",
+      "sku": "11603",
+      "hex": "#56B7E6",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA01-11600",
+      "brand": "Bambu Lab",
+      "material": "PLA Matte",
+      "name": "Marine Blue",
+      "sku": "11600",
+      "hex": "#0078BF",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA01-11601",
+      "brand": "Bambu Lab",
+      "material": "PLA Matte",
+      "name": "Ice Blue",
+      "sku": "11601",
+      "hex": "#A3D8E1",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA01-11602",
+      "brand": "Bambu Lab",
+      "material": "PLA Matte",
+      "name": "Dark Blue",
+      "sku": "11602",
+      "hex": "#042F56",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA01-11104",
+      "brand": "Bambu Lab",
+      "material": "PLA Matte",
+      "name": "Nardo Gray",
+      "sku": "11104",
+      "hex": "#757575",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA01-11102",
+      "brand": "Bambu Lab",
+      "material": "PLA Matte",
+      "name": "Ash Gray",
+      "sku": "11102",
+      "hex": "#9B9EA0",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA01-11502",
+      "brand": "Bambu Lab",
+      "material": "PLA Matte",
+      "name": "Apple Green",
+      "sku": "11502",
+      "hex": "#C2E189",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA01-11500",
+      "brand": "Bambu Lab",
+      "material": "PLA Matte",
+      "name": "Grass Green",
+      "sku": "11500",
+      "hex": "#61C680",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA01-11501",
+      "brand": "Bambu Lab",
+      "material": "PLA Matte",
+      "name": "Dark Green",
+      "sku": "11501",
+      "hex": "#68724D",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA01-11101",
+      "brand": "Bambu Lab",
+      "material": "PLA Matte",
+      "name": "Charcoal",
+      "sku": "11101",
+      "hex": "#000000",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA01-11802",
+      "brand": "Bambu Lab",
+      "material": "PLA Matte",
+      "name": "Dark Chocolate",
+      "sku": "11802",
+      "hex": "#4D3324",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA01-11800",
+      "brand": "Bambu Lab",
+      "material": "PLA Matte",
+      "name": "Latte Brown",
+      "sku": "11800",
+      "hex": "#D3B7A7",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA01-11801",
+      "brand": "Bambu Lab",
+      "material": "PLA Matte",
+      "name": "Dark Brown",
+      "sku": "11801",
+      "hex": "#7D6556",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA01-11803",
+      "brand": "Bambu Lab",
+      "material": "PLA Matte",
+      "name": "Caramel",
+      "sku": "11803",
+      "hex": "#AE835B",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA01-11201",
+      "brand": "Bambu Lab",
+      "material": "PLA Matte",
+      "name": "Sakura Pink",
+      "sku": "11201",
+      "hex": "#E8AFCF",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA01-11700",
+      "brand": "Bambu Lab",
+      "material": "PLA Matte",
+      "name": "Lilac Purple",
+      "sku": "11700",
+      "hex": "#AE96D4",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA01-11200",
+      "brand": "Bambu Lab",
+      "material": "PLA Matte",
+      "name": "Scarlet Red",
+      "sku": "11200",
+      "hex": "#DE4343",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA01-11203",
+      "brand": "Bambu Lab",
+      "material": "PLA Matte",
+      "name": "Terracotta",
+      "sku": "11203",
+      "hex": "#B15533",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA01-11204",
+      "brand": "Bambu Lab",
+      "material": "PLA Matte",
+      "name": "Plum",
+      "sku": "11204",
+      "hex": "#950051",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA01-11202",
+      "brand": "Bambu Lab",
+      "material": "PLA Matte",
+      "name": "Dark Red",
+      "sku": "11202",
+      "hex": "#BB3D43",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA01-11100",
+      "brand": "Bambu Lab",
+      "material": "PLA Matte",
+      "name": "Ivory White",
+      "sku": "11100",
+      "hex": "#FFFFFF",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA01-11103",
+      "brand": "Bambu Lab",
+      "material": "PLA Matte",
+      "name": "Bone White",
+      "sku": "11103",
+      "hex": "#CBC6B8",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA01-11400",
+      "brand": "Bambu Lab",
+      "material": "PLA Matte",
+      "name": "Lemon Yellow",
+      "sku": "11400",
+      "hex": "#F7D959",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA01-11401",
+      "brand": "Bambu Lab",
+      "material": "PLA Matte",
+      "name": "Desert Tan",
+      "sku": "11401",
+      "hex": "#E8DBB7",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA05-13601",
+      "brand": "Bambu Lab",
+      "material": "PLA Silk",
+      "name": "Blue",
+      "sku": "13601",
+      "hex": "#147BD1",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA05-13104",
+      "brand": "Bambu Lab",
+      "material": "PLA Silk",
+      "name": "Silver",
+      "sku": "13104",
+      "hex": "#EAECEB",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA05-13502",
+      "brand": "Bambu Lab",
+      "material": "PLA Silk",
+      "name": "Green",
+      "sku": "13502",
+      "hex": "#4CE4A0",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA05-13300",
+      "brand": "Bambu Lab",
+      "material": "PLA Silk",
+      "name": "Copper",
+      "sku": "13300",
+      "hex": "#5E4B3C",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA05-13202",
+      "brand": "Bambu Lab",
+      "material": "PLA Silk",
+      "name": "Pink",
+      "sku": "13202",
+      "hex": "#EEB1C1",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA05-13701",
+      "brand": "Bambu Lab",
+      "material": "PLA Silk",
+      "name": "Purple",
+      "sku": "13701",
+      "hex": "#854CE4",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA05-13105",
+      "brand": "Bambu Lab",
+      "material": "PLA Silk",
+      "name": "White",
+      "sku": "13105",
+      "hex": "#FFFFFF",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA05-13401",
+      "brand": "Bambu Lab",
+      "material": "PLA Silk",
+      "name": "Gold",
+      "sku": "13401",
+      "hex": "#E5B03D",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA06-13603",
+      "brand": "Bambu Lab",
+      "material": "PLA Silk+",
+      "name": "Baby Blue",
+      "sku": "13603",
+      "hex": "#A8C6EE",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA06-13604",
+      "brand": "Bambu Lab",
+      "material": "PLA Silk+",
+      "name": "Blue",
+      "sku": "13604",
+      "hex": "#008BDA",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA06-13108",
+      "brand": "Bambu Lab",
+      "material": "PLA Silk+",
+      "name": "Titan Gray",
+      "sku": "13108",
+      "hex": "#5F6367",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA06-13109",
+      "brand": "Bambu Lab",
+      "material": "PLA Silk+",
+      "name": "Silver",
+      "sku": "13109",
+      "hex": "#C8C8C8",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA06-13506",
+      "brand": "Bambu Lab",
+      "material": "PLA Silk+",
+      "name": "Candy Green",
+      "sku": "13506",
+      "hex": "#018814",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA06-13507",
+      "brand": "Bambu Lab",
+      "material": "PLA Silk+",
+      "name": "Mint",
+      "sku": "13507",
+      "hex": "#96DCB9",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA06-13702",
+      "brand": "Bambu Lab",
+      "material": "PLA Silk+",
+      "name": "Purple",
+      "sku": "13702",
+      "hex": "#8671CB",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA06-13205",
+      "brand": "Bambu Lab",
+      "material": "PLA Silk+",
+      "name": "Candy Red",
+      "sku": "13205",
+      "hex": "#D02727",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA06-13206",
+      "brand": "Bambu Lab",
+      "material": "PLA Silk+",
+      "name": "Rose Gold",
+      "sku": "13206",
+      "hex": "#BA9594",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA06-13207",
+      "brand": "Bambu Lab",
+      "material": "PLA Silk+",
+      "name": "Pink",
+      "sku": "13207",
+      "hex": "#F7ADA6",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA06-13110",
+      "brand": "Bambu Lab",
+      "material": "PLA Silk+",
+      "name": "White",
+      "sku": "13110",
+      "hex": "#FFFFFF",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA06-13404",
+      "brand": "Bambu Lab",
+      "material": "PLA Silk+",
+      "name": "Champagne",
+      "sku": "13404",
+      "hex": "#F3CFB2",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA06-13405",
+      "brand": "Bambu Lab",
+      "material": "PLA Silk+",
+      "name": "Gold",
+      "sku": "13405",
+      "hex": "#F4A925",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA07-13103",
+      "brand": "Bambu Lab",
+      "material": "PLA Marble",
+      "name": "White Marble",
+      "sku": "13103",
+      "hex": "#F7F3F0",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA07-13201",
+      "brand": "Bambu Lab",
+      "material": "PLA Marble",
+      "name": "Red Granite",
+      "sku": "13201",
+      "hex": "#AD4E38",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA08-13700",
+      "brand": "Bambu Lab",
+      "material": "PLA Sparkle",
+      "name": "Royal Purple Sparkle",
+      "sku": "13700",
+      "hex": "#483D8B",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA08-13102",
+      "brand": "Bambu Lab",
+      "material": "PLA Sparkle",
+      "name": "Slate Gray Sparkle",
+      "sku": "13102",
+      "hex": "#8E9089",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA08-13501",
+      "brand": "Bambu Lab",
+      "material": "PLA Sparkle",
+      "name": "Alpine Green Sparkle",
+      "sku": "13501",
+      "hex": "#3F5443",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA08-13101",
+      "brand": "Bambu Lab",
+      "material": "PLA Sparkle",
+      "name": "Onyx Black Sparkle",
+      "sku": "13101",
+      "hex": "#2D2B28",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA08-13200",
+      "brand": "Bambu Lab",
+      "material": "PLA Sparkle",
+      "name": "Crimson Red Sparkle",
+      "sku": "13200",
+      "hex": "#792B36",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA08-13402",
+      "brand": "Bambu Lab",
+      "material": "PLA Sparkle",
+      "name": "Classic Gold Sparkle",
+      "sku": "13402",
+      "hex": "#CEA629",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA09-12300",
+      "brand": "Bambu Lab",
+      "material": "PLA Tough",
+      "name": "Orange",
+      "sku": "12300",
+      "hex": "#FF7F41",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA09-12600",
+      "brand": "Bambu Lab",
+      "material": "PLA Tough",
+      "name": "Light Blue",
+      "sku": "12600",
+      "hex": "#0085AD",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA09-12700",
+      "brand": "Bambu Lab",
+      "material": "PLA Tough",
+      "name": "Lavender Blue",
+      "sku": "12700",
+      "hex": "#6667AB",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA09-12102",
+      "brand": "Bambu Lab",
+      "material": "PLA Tough",
+      "name": "Gray",
+      "sku": "12102",
+      "hex": "#515A6C",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA09-12103",
+      "brand": "Bambu Lab",
+      "material": "PLA Tough",
+      "name": "Silver",
+      "sku": "12103",
+      "hex": "#898D8D",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA09-12500",
+      "brand": "Bambu Lab",
+      "material": "PLA Tough",
+      "name": "Pine Green",
+      "sku": "12500",
+      "hex": "#00482B",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA09-12101",
+      "brand": "Bambu Lab",
+      "material": "PLA Tough",
+      "name": "Black",
+      "sku": "12101",
+      "hex": "#25282A",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA09-12200",
+      "brand": "Bambu Lab",
+      "material": "PLA Tough",
+      "name": "Vermilion Red",
+      "sku": "12200",
+      "hex": "#DD3C22",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA09-12100",
+      "brand": "Bambu Lab",
+      "material": "PLA Tough",
+      "name": "White",
+      "sku": "12100",
+      "hex": "#F9F7F4",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA09-12400",
+      "brand": "Bambu Lab",
+      "material": "PLA Tough",
+      "name": "Yellow",
+      "sku": "12400",
+      "hex": "#FEDB00",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA11-14104",
+      "brand": "Bambu Lab",
+      "material": "PLA Aero",
+      "name": "Gray",
+      "sku": "14104",
+      "hex": "#CDCECA",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA11-14103",
+      "brand": "Bambu Lab",
+      "material": "PLA Aero",
+      "name": "Black",
+      "sku": "14103",
+      "hex": "#000000",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA11-14102",
+      "brand": "Bambu Lab",
+      "material": "PLA Aero",
+      "name": "White",
+      "sku": "14102",
+      "hex": "#FFFFFF",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA12-15300",
+      "brand": "Bambu Lab",
+      "material": "PLA Glow",
+      "name": "Glow Orange",
+      "sku": "15300",
+      "hex": "#FF9D5B",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA12-15600",
+      "brand": "Bambu Lab",
+      "material": "PLA Glow",
+      "name": "Glow Blue",
+      "sku": "15600",
+      "hex": "#7AC0E9",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA12-15500",
+      "brand": "Bambu Lab",
+      "material": "PLA Glow",
+      "name": "Glow Green",
+      "sku": "15500",
+      "hex": "#A1FFAC",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA12-15200",
+      "brand": "Bambu Lab",
+      "material": "PLA Glow",
+      "name": "Glow Pink",
+      "sku": "15200",
+      "hex": "#F17B8F",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA12-15400",
+      "brand": "Bambu Lab",
+      "material": "PLA Glow",
+      "name": "Glow Yellow",
+      "sku": "15400",
+      "hex": "#F8FF80",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA13-15100",
+      "brand": "Bambu Lab",
+      "material": "PLA Dynamic",
+      "name": "UV Color Changing - White to Coral",
+      "sku": "15100",
+      "hex": "#FFFFFF",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA15-13602",
+      "brand": "Bambu Lab",
+      "material": "PLA Galaxy",
+      "name": "Purple",
+      "sku": "13602",
+      "hex": "#594177",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA15-13503",
+      "brand": "Bambu Lab",
+      "material": "PLA Galaxy",
+      "name": "Green",
+      "sku": "13503",
+      "hex": "#3B665E",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA15-13504",
+      "brand": "Bambu Lab",
+      "material": "PLA Galaxy",
+      "name": "Nebulae",
+      "sku": "13504",
+      "hex": "#424379",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA15-13203",
+      "brand": "Bambu Lab",
+      "material": "PLA Galaxy",
+      "name": "Brown",
+      "sku": "13203",
+      "hex": "#684A43",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA16-13505",
+      "brand": "Bambu Lab",
+      "material": "PLA Wood",
+      "name": "Classic Birch",
+      "sku": "13505",
+      "hex": "#918669",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA16-13107",
+      "brand": "Bambu Lab",
+      "material": "PLA Wood",
+      "name": "Black Walnut",
+      "sku": "13107",
+      "hex": "#4F3F24",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA16-13801",
+      "brand": "Bambu Lab",
+      "material": "PLA Wood",
+      "name": "Clay Brown",
+      "sku": "13801",
+      "hex": "#995F11",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA16-13204",
+      "brand": "Bambu Lab",
+      "material": "PLA Wood",
+      "name": "Rosewood",
+      "sku": "13204",
+      "hex": "#4C241C",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA16-13106",
+      "brand": "Bambu Lab",
+      "material": "PLA Wood",
+      "name": "White Oak",
+      "sku": "13106",
+      "hex": "#D6CCA3",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA16-13403",
+      "brand": "Bambu Lab",
+      "material": "PLA Wood",
+      "name": "Ochre Yellow",
+      "sku": "13403",
+      "hex": "#C98935",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA50-14601",
+      "brand": "Bambu Lab",
+      "material": "PLA-CF",
+      "name": "Royal Blue",
+      "sku": "14601",
+      "hex": "#2842AD",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA50-14600",
+      "brand": "Bambu Lab",
+      "material": "PLA-CF",
+      "name": "Jeans Blue",
+      "sku": "14600",
+      "hex": "#6E88BC",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA50-14101",
+      "brand": "Bambu Lab",
+      "material": "PLA-CF",
+      "name": "Lava Gray",
+      "sku": "14101",
+      "hex": "#4D5054",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA50-14500",
+      "brand": "Bambu Lab",
+      "material": "PLA-CF",
+      "name": "Matcha Green",
+      "sku": "14500",
+      "hex": "#5C9748",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA50-14100",
+      "brand": "Bambu Lab",
+      "material": "PLA-CF",
+      "name": "Black",
+      "sku": "14100",
+      "hex": "#000000",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA50-14700",
+      "brand": "Bambu Lab",
+      "material": "PLA-CF",
+      "name": "Iris Purple",
+      "sku": "14700",
+      "hex": "#69398E",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA50-14200",
+      "brand": "Bambu Lab",
+      "material": "PLA-CF",
+      "name": "Burgundy Red",
+      "sku": "14200",
+      "hex": "#951E23",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFB00-40300",
+      "brand": "Bambu Lab",
+      "material": "ABS",
+      "name": "Orange",
+      "sku": "40300",
+      "hex": "#FF6A13",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFB00-40600",
+      "brand": "Bambu Lab",
+      "material": "ABS",
+      "name": "Blue",
+      "sku": "40600",
+      "hex": "#0A2CA5",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFB00-40601",
+      "brand": "Bambu Lab",
+      "material": "ABS",
+      "name": "Azure",
+      "sku": "40601",
+      "hex": "#489FDF",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFB00-40602",
+      "brand": "Bambu Lab",
+      "material": "ABS",
+      "name": "Navy Blue",
+      "sku": "40602",
+      "hex": "#0C2340",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFB00-40501",
+      "brand": "Bambu Lab",
+      "material": "ABS",
+      "name": "Mint",
+      "sku": "40501",
+      "hex": "#7AE1BF",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFB00-40102",
+      "brand": "Bambu Lab",
+      "material": "ABS",
+      "name": "Silver",
+      "sku": "40102",
+      "hex": "#87909A",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFB00-40500",
+      "brand": "Bambu Lab",
+      "material": "ABS",
+      "name": "Bambu Green",
+      "sku": "40500",
+      "hex": "#00AE42",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFB00-40502",
+      "brand": "Bambu Lab",
+      "material": "ABS",
+      "name": "Olive",
+      "sku": "40502",
+      "hex": "#789D4A",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFB00-40101",
+      "brand": "Bambu Lab",
+      "material": "ABS",
+      "name": "Black",
+      "sku": "40101",
+      "hex": "#000000",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFB00-40701",
+      "brand": "Bambu Lab",
+      "material": "ABS",
+      "name": "Lavender",
+      "sku": "40701",
+      "hex": "#7248BD",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFB00-40700",
+      "brand": "Bambu Lab",
+      "material": "ABS",
+      "name": "Purple",
+      "sku": "40700",
+      "hex": "#AF1685",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFB00-40200",
+      "brand": "Bambu Lab",
+      "material": "ABS",
+      "name": "Red",
+      "sku": "40200",
+      "hex": "#D32941",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFB00-40100",
+      "brand": "Bambu Lab",
+      "material": "ABS",
+      "name": "White",
+      "sku": "40100",
+      "hex": "#FFFFFF",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFB00-40400",
+      "brand": "Bambu Lab",
+      "material": "ABS",
+      "name": "Yellow",
+      "sku": "40400",
+      "hex": "#FCE900",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFB00-40402",
+      "brand": "Bambu Lab",
+      "material": "ABS",
+      "name": "Tangerine Yellow",
+      "sku": "40402",
+      "hex": "#FFC72C",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFB00-40401",
+      "brand": "Bambu Lab",
+      "material": "ABS",
+      "name": "Beige",
+      "sku": "40401",
+      "hex": "#DFD1A7",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFB01-45600",
+      "brand": "Bambu Lab",
+      "material": "ASA",
+      "name": "Blue",
+      "sku": "45600",
+      "hex": "#2140B4",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFB01-45102",
+      "brand": "Bambu Lab",
+      "material": "ASA",
+      "name": "Gray",
+      "sku": "45102",
+      "hex": "#8A949E",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFB01-45500",
+      "brand": "Bambu Lab",
+      "material": "ASA",
+      "name": "Green",
+      "sku": "45500",
+      "hex": "#00A6A0",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFB01-45101",
+      "brand": "Bambu Lab",
+      "material": "ASA",
+      "name": "Black",
+      "sku": "45101",
+      "hex": "#000000",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFB01-45200",
+      "brand": "Bambu Lab",
+      "material": "ASA",
+      "name": "Red",
+      "sku": "45200",
+      "hex": "#E02928",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFB01-45100",
+      "brand": "Bambu Lab",
+      "material": "ASA",
+      "name": "White",
+      "sku": "45100",
+      "hex": "#FFFAF2",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFB02-46100",
+      "brand": "Bambu Lab",
+      "material": "ASA Aero",
+      "name": "White",
+      "sku": "46100",
+      "hex": "#F5F1DD",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFB50-41300",
+      "brand": "Bambu Lab",
+      "material": "ABS-GF",
+      "name": "Orange",
+      "sku": "41300",
+      "hex": "#F48438",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFB50-41600",
+      "brand": "Bambu Lab",
+      "material": "ABS-GF",
+      "name": "Blue",
+      "sku": "41600",
+      "hex": "#0C3B95",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFB50-41102",
+      "brand": "Bambu Lab",
+      "material": "ABS-GF",
+      "name": "Gray",
+      "sku": "41102",
+      "hex": "#C6C6C6",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFB50-41500",
+      "brand": "Bambu Lab",
+      "material": "ABS-GF",
+      "name": "Green",
+      "sku": "41500",
+      "hex": "#61BF36",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFB50-41101",
+      "brand": "Bambu Lab",
+      "material": "ABS-GF",
+      "name": "Black",
+      "sku": "41101",
+      "hex": "#000000",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFB50-41200",
+      "brand": "Bambu Lab",
+      "material": "ABS-GF",
+      "name": "Red",
+      "sku": "41200",
+      "hex": "#E83100",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFB50-41100",
+      "brand": "Bambu Lab",
+      "material": "ABS-GF",
+      "name": "White",
+      "sku": "41100",
+      "hex": "#FFFFFF",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFB50-41400",
+      "brand": "Bambu Lab",
+      "material": "ABS-GF",
+      "name": "Yellow",
+      "sku": "41400",
+      "hex": "#FFE133",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFB51-46101",
+      "brand": "Bambu Lab",
+      "material": "ASA-CF",
+      "name": "Black",
+      "sku": "46101",
+      "hex": "#000000",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFC00-60102",
+      "brand": "Bambu Lab",
+      "material": "PC",
+      "name": "Clear Black",
+      "sku": "60102",
+      "hex": "#686865",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFC00-60103",
+      "brand": "Bambu Lab",
+      "material": "PC",
+      "name": "Transparent",
+      "sku": "60103",
+      "hex": "#000000",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFC00-60101",
+      "brand": "Bambu Lab",
+      "material": "PC",
+      "name": "Black",
+      "sku": "60101",
+      "hex": "#000000",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFC00-60100",
+      "brand": "Bambu Lab",
+      "material": "PC",
+      "name": "White",
+      "sku": "60100",
+      "hex": "#FFFFFF",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFC01-63102",
+      "brand": "Bambu Lab",
+      "material": "PC FR",
+      "name": "Gray",
+      "sku": "63102",
+      "hex": "#A8A8AA",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFC01-63100",
+      "brand": "Bambu Lab",
+      "material": "PC FR",
+      "name": "Black",
+      "sku": "63100",
+      "hex": "#000000",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFC01-63101",
+      "brand": "Bambu Lab",
+      "material": "PC FR",
+      "name": "White",
+      "sku": "63101",
+      "hex": "#FFFFFF",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG01-32300",
+      "brand": "Bambu Lab",
+      "material": "PETG Translucent",
+      "name": "Translucent Orange",
+      "sku": "32300",
+      "hex": "#FF911A",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG01-32600",
+      "brand": "Bambu Lab",
+      "material": "PETG Translucent",
+      "name": "Translucent Light Blue",
+      "sku": "32600",
+      "hex": "#61B0FF",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG01-32101",
+      "brand": "Bambu Lab",
+      "material": "PETG Translucent",
+      "name": "Clear",
+      "sku": "32101",
+      "hex": "#000000",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG01-32100",
+      "brand": "Bambu Lab",
+      "material": "PETG Translucent",
+      "name": "Translucent Gray",
+      "sku": "32100",
+      "hex": "#8E8E8E",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG01-32500",
+      "brand": "Bambu Lab",
+      "material": "PETG Translucent",
+      "name": "Translucent Olive",
+      "sku": "32500",
+      "hex": "#748C45",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG01-32501",
+      "brand": "Bambu Lab",
+      "material": "PETG Translucent",
+      "name": "Translucent Teal",
+      "sku": "32501",
+      "hex": "#77EDD7",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG01-32800",
+      "brand": "Bambu Lab",
+      "material": "PETG Translucent",
+      "name": "Translucent Brown",
+      "sku": "32800",
+      "hex": "#C9A381",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG01-32700",
+      "brand": "Bambu Lab",
+      "material": "PETG Translucent",
+      "name": "Translucent Purple",
+      "sku": "32700",
+      "hex": "#D6ABFF",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG01-32200",
+      "brand": "Bambu Lab",
+      "material": "PETG Translucent",
+      "name": "Translucent Pink",
+      "sku": "32200",
+      "hex": "#F9C1BD",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG02-33300",
+      "brand": "Bambu Lab",
+      "material": "PETG HF",
+      "name": "Orange",
+      "sku": "33300",
+      "hex": "#F75403",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG02-33600",
+      "brand": "Bambu Lab",
+      "material": "PETG HF",
+      "name": "Blue",
+      "sku": "33600",
+      "hex": "#002E96",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG02-33601",
+      "brand": "Bambu Lab",
+      "material": "PETG HF",
+      "name": "Lake Blue",
+      "sku": "33601",
+      "hex": "#1F79E5",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG02-33101",
+      "brand": "Bambu Lab",
+      "material": "PETG HF",
+      "name": "Gray",
+      "sku": "33101",
+      "hex": "#ADB1B2",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG02-33103",
+      "brand": "Bambu Lab",
+      "material": "PETG HF",
+      "name": "Dark Gray",
+      "sku": "33103",
+      "hex": "#515151",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG02-33500",
+      "brand": "Bambu Lab",
+      "material": "PETG HF",
+      "name": "Green",
+      "sku": "33500",
+      "hex": "#00AE42",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG02-33501",
+      "brand": "Bambu Lab",
+      "material": "PETG HF",
+      "name": "Lime Green",
+      "sku": "33501",
+      "hex": "#6EE53C",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG02-33502",
+      "brand": "Bambu Lab",
+      "material": "PETG HF",
+      "name": "Forest Green",
+      "sku": "33502",
+      "hex": "#39541A",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG02-33102",
+      "brand": "Bambu Lab",
+      "material": "PETG HF",
+      "name": "Black",
+      "sku": "33102",
+      "hex": "#000000",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG02-33801",
+      "brand": "Bambu Lab",
+      "material": "PETG HF",
+      "name": "Peanut Brown",
+      "sku": "33801",
+      "hex": "#875718",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG02-33200",
+      "brand": "Bambu Lab",
+      "material": "PETG HF",
+      "name": "Red",
+      "sku": "33200",
+      "hex": "#BC0900",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG02-33100",
+      "brand": "Bambu Lab",
+      "material": "PETG HF",
+      "name": "White",
+      "sku": "33100",
+      "hex": "#FFFFFF",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG02-33400",
+      "brand": "Bambu Lab",
+      "material": "PETG HF",
+      "name": "Yellow",
+      "sku": "33400",
+      "hex": "#FFD00B",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG02-33401",
+      "brand": "Bambu Lab",
+      "material": "PETG HF",
+      "name": "Cream",
+      "sku": "33401",
+      "hex": "#F9DFB9",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG50-31600",
+      "brand": "Bambu Lab",
+      "material": "PETG-CF",
+      "name": "Indigo Blue",
+      "sku": "31600",
+      "hex": "#324585",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG50-31101",
+      "brand": "Bambu Lab",
+      "material": "PETG-CF",
+      "name": "Titan Gray",
+      "sku": "31101",
+      "hex": "#565656",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG50-31500",
+      "brand": "Bambu Lab",
+      "material": "PETG-CF",
+      "name": "Malachite Green",
+      "sku": "31500",
+      "hex": "#16B08E",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG50-31100",
+      "brand": "Bambu Lab",
+      "material": "PETG-CF",
+      "name": "Black",
+      "sku": "31100",
+      "hex": "#000000",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG50-31700",
+      "brand": "Bambu Lab",
+      "material": "PETG-CF",
+      "name": "Violet Purple",
+      "sku": "31700",
+      "hex": "#583061",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG50-31200",
+      "brand": "Bambu Lab",
+      "material": "PETG-CF",
+      "name": "Brick Red",
+      "sku": "31200",
+      "hex": "#9F332A",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFN04-70100",
+      "brand": "Bambu Lab",
+      "material": "PAHT-CF",
+      "name": "Black",
+      "sku": "70100",
+      "hex": "#000000",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFN05-72100",
+      "brand": "Bambu Lab",
+      "material": "PA6-CF",
+      "name": "Black",
+      "sku": "72100",
+      "hex": "#000000",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFN06-73100",
+      "brand": "Bambu Lab",
+      "material": "PPA-CF",
+      "name": "Black",
+      "sku": "73100",
+      "hex": "#000000",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFN08-72600",
+      "brand": "Bambu Lab",
+      "material": "PA6-GF",
+      "name": "Blue",
+      "sku": "72600",
+      "hex": "#75AED8",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFN08-72102",
+      "brand": "Bambu Lab",
+      "material": "PA6-GF",
+      "name": "White",
+      "sku": "72102",
+      "hex": "#EAEAE4",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFN08-72103",
+      "brand": "Bambu Lab",
+      "material": "PA6-GF",
+      "name": "Gray",
+      "sku": "72103",
+      "hex": "#353533",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFN08-72500",
+      "brand": "Bambu Lab",
+      "material": "PA6-GF",
+      "name": "Lime",
+      "sku": "72500",
+      "hex": "#C5ED48",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFN08-72104",
+      "brand": "Bambu Lab",
+      "material": "PA6-GF",
+      "name": "Black",
+      "sku": "72104",
+      "hex": "#000000",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFN08-72800",
+      "brand": "Bambu Lab",
+      "material": "PA6-GF",
+      "name": "Brown",
+      "sku": "72800",
+      "hex": "#5B492F",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFN08-72200",
+      "brand": "Bambu Lab",
+      "material": "PA6-GF",
+      "name": "Orange",
+      "sku": "72200",
+      "hex": "#FF4800",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFN08-72400",
+      "brand": "Bambu Lab",
+      "material": "PA6-GF",
+      "name": "Yellow",
+      "sku": "72400",
+      "hex": "#FFCE00",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFS03-65500",
+      "brand": "Bambu Lab",
+      "material": "Support for PA/PET",
+      "name": "Green",
+      "sku": "65500",
+      "hex": "#C0DF16",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFS04-66400",
+      "brand": "Bambu Lab",
+      "material": "PVA",
+      "name": "Clear",
+      "sku": "66400",
+      "hex": "#F0F1A8",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFS05-65102",
+      "brand": "Bambu Lab",
+      "material": "Support for PLA/PETG",
+      "name": "Nature",
+      "sku": "65102",
+      "hex": "#000000",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFS05-65103",
+      "brand": "Bambu Lab",
+      "material": "Support for PLA/PETG",
+      "name": "Black",
+      "sku": "65103",
+      "hex": "#000000",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFS06-66100",
+      "brand": "Bambu Lab",
+      "material": "Support for ABS",
+      "name": "White",
+      "sku": "66100",
+      "hex": "#FFFFFF",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFT01-71100",
+      "brand": "Bambu Lab",
+      "material": "PET-CF",
+      "name": "Black",
+      "sku": "71100",
+      "hex": "#000000",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFT02-76100",
+      "brand": "Bambu Lab",
+      "material": "PPS-CF",
+      "name": "Black",
+      "sku": "76100",
+      "hex": "#000000",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU00-51600",
+      "brand": "Bambu Lab",
+      "material": "TPU 95A HF",
+      "name": "Blue",
+      "sku": "51600",
+      "hex": "#0072CE",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU00-51101",
+      "brand": "Bambu Lab",
+      "material": "TPU 95A HF",
+      "name": "Gray",
+      "sku": "51101",
+      "hex": "#898D8D",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU00-51100",
+      "brand": "Bambu Lab",
+      "material": "TPU 95A HF",
+      "name": "Black",
+      "sku": "51100",
+      "hex": "#101820",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU00-51200",
+      "brand": "Bambu Lab",
+      "material": "TPU 95A HF",
+      "name": "Red",
+      "sku": "51200",
+      "hex": "#C8102E",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU00-51102",
+      "brand": "Bambu Lab",
+      "material": "TPU 95A HF",
+      "name": "White",
+      "sku": "51102",
+      "hex": "#FFFFFF",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU00-51400",
+      "brand": "Bambu Lab",
+      "material": "TPU 95A HF",
+      "name": "Yellow",
+      "sku": "51400",
+      "hex": "#F3E600",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU01-50101",
+      "brand": "Bambu Lab",
+      "material": "TPU 95A",
+      "name": "Black",
+      "sku": "50101",
+      "hex": "#000000",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU01-50100",
+      "brand": "Bambu Lab",
+      "material": "TPU 95A",
+      "name": "White",
+      "sku": "50100",
+      "hex": "#FFFFFF",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU02-53600",
+      "brand": "Bambu Lab",
+      "material": "TPU for AMS",
+      "name": "Blue",
+      "sku": "53600",
+      "hex": "#5898DD",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU02-53102",
+      "brand": "Bambu Lab",
+      "material": "TPU for AMS",
+      "name": "Gray",
+      "sku": "53102",
+      "hex": "#939393",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU02-53500",
+      "brand": "Bambu Lab",
+      "material": "TPU for AMS",
+      "name": "Neon Green",
+      "sku": "53500",
+      "hex": "#90FF1A",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU02-53101",
+      "brand": "Bambu Lab",
+      "material": "TPU for AMS",
+      "name": "Black",
+      "sku": "53101",
+      "hex": "#000000",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU02-53200",
+      "brand": "Bambu Lab",
+      "material": "TPU for AMS",
+      "name": "Red",
+      "sku": "53200",
+      "hex": "#ED0000",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU02-53100",
+      "brand": "Bambu Lab",
+      "material": "TPU for AMS",
+      "name": "White",
+      "sku": "53100",
+      "hex": "#FFFFFF",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU02-53400",
+      "brand": "Bambu Lab",
+      "material": "TPU for AMS",
+      "name": "Yellow",
+      "sku": "53400",
+      "hex": "#F9EF41",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA18-16100",
+      "brand": "Bambu Lab",
+      "material": "PLA Lite",
+      "name": "Black",
+      "sku": "16100",
+      "hex": "#000000",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA18-16400",
+      "brand": "Bambu Lab",
+      "material": "PLA Lite",
+      "name": "Yellow",
+      "sku": "16400",
+      "hex": "#EFE255",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA18-16103",
+      "brand": "Bambu Lab",
+      "material": "PLA Lite",
+      "name": "White",
+      "sku": "16103",
+      "hex": "#FFFFFF",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA18-16600",
+      "brand": "Bambu Lab",
+      "material": "PLA Lite",
+      "name": "Cyan",
+      "sku": "16600",
+      "hex": "#4DAFDA",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA18-16200",
+      "brand": "Bambu Lab",
+      "material": "PLA Lite",
+      "name": "Red",
+      "sku": "16200",
+      "hex": "#C6001A",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA18-16101",
+      "brand": "Bambu Lab",
+      "material": "PLA Lite",
+      "name": "Gray",
+      "sku": "16101",
+      "hex": "#999D9D",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA17-13210",
+      "brand": "Bambu Lab",
+      "material": "PLA Translucent",
+      "name": "Red",
+      "sku": "13210",
+      "hex": "#B50011",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA17-13211",
+      "brand": "Bambu Lab",
+      "material": "PLA Translucent",
+      "name": "Cherry Pink",
+      "sku": "13211",
+      "hex": "#F5B6CD",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA17-13301",
+      "brand": "Bambu Lab",
+      "material": "PLA Translucent",
+      "name": "Orange",
+      "sku": "13301",
+      "hex": "#F74E02",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA17-13410",
+      "brand": "Bambu Lab",
+      "material": "PLA Translucent",
+      "name": "Mellow Yellow",
+      "sku": "13410",
+      "hex": "#F5DBAB",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA17-13510",
+      "brand": "Bambu Lab",
+      "material": "PLA Translucent",
+      "name": "Light Jade",
+      "sku": "13510",
+      "hex": "#96D8AF",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA17-13610",
+      "brand": "Bambu Lab",
+      "material": "PLA Translucent",
+      "name": "Ice Blue",
+      "sku": "13610",
+      "hex": "#B8CDE9",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA17-13611",
+      "brand": "Bambu Lab",
+      "material": "PLA Translucent",
+      "name": "Blue",
+      "sku": "13611",
+      "hex": "#0047BB",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA17-13612",
+      "brand": "Bambu Lab",
+      "material": "PLA Translucent",
+      "name": "Teal",
+      "sku": "13612",
+      "hex": "#009FA1",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA17-13710",
+      "brand": "Bambu Lab",
+      "material": "PLA Translucent",
+      "name": "Purple",
+      "sku": "13710",
+      "hex": "#8344B0",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA17-13711",
+      "brand": "Bambu Lab",
+      "material": "PLA Translucent",
+      "name": "Lavender",
+      "sku": "13711",
+      "hex": "#B8ACD6",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU03-51103",
+      "brand": "Bambu Lab",
+      "material": "TPU 90A",
+      "name": "Black",
+      "sku": "51103",
+      "hex": "#000000",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU03-51105",
+      "brand": "Bambu Lab",
+      "material": "TPU 90A",
+      "name": "White",
+      "sku": "51105",
+      "hex": "#FFFFFF",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU04-51305",
+      "brand": "Bambu Lab",
+      "material": "TPU 85A",
+      "name": "Neon Orange",
+      "sku": "51305",
+      "hex": "#F68B1B",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU04-51500",
+      "brand": "Bambu Lab",
+      "material": "TPU 85A",
+      "name": "Light Cyan",
+      "sku": "51500",
+      "hex": "#C3E2D6",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFS02-65104",
+      "brand": "Bambu Lab",
+      "material": "Support for PLA",
+      "name": "White",
+      "sku": "65104",
+      "hex": "#FFFFFF",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA10-12104",
+      "brand": "Bambu Lab",
+      "material": "PLA Tough+",
+      "name": "Black",
+      "sku": "12104",
+      "hex": "#000000",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA10-12105",
+      "brand": "Bambu Lab",
+      "material": "PLA Tough+",
+      "name": "Gray",
+      "sku": "12105",
+      "hex": "#AFB1AE",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA10-12106",
+      "brand": "Bambu Lab",
+      "material": "PLA Tough+",
+      "name": "Silver",
+      "sku": "12106",
+      "hex": "#959698",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA10-12107",
+      "brand": "Bambu Lab",
+      "material": "PLA Tough+",
+      "name": "White",
+      "sku": "12107",
+      "hex": "#FFFFFF",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA10-12301",
+      "brand": "Bambu Lab",
+      "material": "PLA Tough+",
+      "name": "Orange",
+      "sku": "12301",
+      "hex": "#DC3A27",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA10-12401",
+      "brand": "Bambu Lab",
+      "material": "PLA Tough+",
+      "name": "Yellow",
+      "sku": "12401",
+      "hex": "#F4D53F",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA10-12601",
+      "brand": "Bambu Lab",
+      "material": "PLA Tough+",
+      "name": "Cyan",
+      "sku": "12601",
+      "hex": "#009BD8",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA02-13100",
+      "brand": "Bambu Lab",
+      "material": "PLA Metal",
+      "name": "Iron Gray Metallic",
+      "sku": "13100",
+      "hex": "#43403D",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA02-13400",
+      "brand": "Bambu Lab",
+      "material": "PLA Metal",
+      "name": "Iridium Gold Metallic",
+      "sku": "13400",
+      "hex": "#B39B84",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA02-13500",
+      "brand": "Bambu Lab",
+      "material": "PLA Metal",
+      "name": "Oxide Green Metallic",
+      "sku": "13500",
+      "hex": "#1D7C6A",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA02-13600",
+      "brand": "Bambu Lab",
+      "material": "PLA Metal",
+      "name": "Cobalt Blue Metallic",
+      "sku": "13600",
+      "hex": "#39699E",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA02-13800",
+      "brand": "Bambu Lab",
+      "material": "PLA Metal",
+      "name": "Copper Brown Metallic",
+      "sku": "13800",
+      "hex": "#AA6443",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA18-16601",
+      "brand": "Bambu Lab",
+      "material": "PLA Lite",
+      "name": "Blue",
+      "sku": "16601",
+      "hex": "#004EA8",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA18-16401",
+      "brand": "Bambu Lab",
+      "material": "PLA Lite",
+      "name": "Sunflower Yellow",
+      "sku": "16401",
+      "hex": "#FFB549",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA18-16501",
+      "brand": "Bambu Lab",
+      "material": "PLA Lite",
+      "name": "Green",
+      "sku": "16501",
+      "hex": "#00BB31",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA18-16301",
+      "brand": "Bambu Lab",
+      "material": "PLA Lite",
+      "name": "Orange",
+      "sku": "16301",
+      "hex": "#FF671F",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA18-16700",
+      "brand": "Bambu Lab",
+      "material": "PLA Lite",
+      "name": "Matte Beige",
+      "sku": "16700",
+      "hex": "#ECC3B2",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA18-16800",
+      "brand": "Bambu Lab",
+      "material": "PLA Lite",
+      "name": "Cocoa Brown",
+      "sku": "16800",
+      "hex": "#745335",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA18-16102",
+      "brand": "Bambu Lab",
+      "material": "PLA Lite",
+      "name": "Dark Gray",
+      "sku": "16102",
+      "hex": "#8C8B8C",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU03-51601",
+      "brand": "Bambu Lab",
+      "material": "TPU 90A",
+      "name": "Crystal Blue",
+      "sku": "51601",
+      "hex": "#7EB4E1",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU03-51106",
+      "brand": "Bambu Lab",
+      "material": "TPU 90A",
+      "name": "Quicksilver",
+      "sku": "51106",
+      "hex": "#9EA2A2",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU04-51201",
+      "brand": "Bambu Lab",
+      "material": "TPU 85A",
+      "name": "Rose Beige/Flesh",
+      "sku": "51201",
+      "hex": "#F3CFB2",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU03-51700",
+      "brand": "Bambu Lab",
+      "material": "TPU 90A",
+      "name": "Grape Jelly",
+      "sku": "51700",
+      "hex": "#D6ABFF",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU04-51107",
+      "brand": "Bambu Lab",
+      "material": "TPU 85A",
+      "name": "Black",
+      "sku": "51107",
+      "hex": "#000000",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU04-51501",
+      "brand": "Bambu Lab",
+      "material": "TPU 85A",
+      "name": "Lime Green",
+      "sku": "51501",
+      "hex": "#CDEA80",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU03-51800",
+      "brand": "Bambu Lab",
+      "material": "TPU 90A",
+      "name": "Cocoa Brown",
+      "sku": "51800",
+      "hex": "#5C4738",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG00-30105",
+      "brand": "Bambu Lab",
+      "material": "PETG Basic",
+      "name": "Black",
+      "sku": "30105",
+      "hex": "#000000",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG00-30106",
+      "brand": "Bambu Lab",
+      "material": "PETG Basic",
+      "name": "White",
+      "sku": "30106",
+      "hex": "#FFFFFF",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG00-30107",
+      "brand": "Bambu Lab",
+      "material": "PETG Basic",
+      "name": "Gray",
+      "sku": "30107",
+      "hex": "#7F7E83",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG00-30402",
+      "brand": "Bambu Lab",
+      "material": "PETG Basic",
+      "name": "Yellow",
+      "sku": "30402",
+      "hex": "#FCE300",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG00-30201",
+      "brand": "Bambu Lab",
+      "material": "PETG Basic",
+      "name": "Red",
+      "sku": "30201",
+      "hex": "#D6001C",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG00-30603",
+      "brand": "Bambu Lab",
+      "material": "PETG Basic",
+      "name": "Reflex Blue",
+      "sku": "30603",
+      "hex": "#001489",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG00-30800",
+      "brand": "Bambu Lab",
+      "material": "PETG Basic",
+      "name": "Dark Brown",
+      "sku": "30800",
+      "hex": "#4F2C1D",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG00-30502",
+      "brand": "Bambu Lab",
+      "material": "PETG Basic",
+      "name": "Green",
+      "sku": "30502",
+      "hex": "#009639",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG00-30301",
+      "brand": "Bambu Lab",
+      "material": "PETG Basic",
+      "name": "Orange",
+      "sku": "30301",
+      "hex": "#FF671F",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG00-30503",
+      "brand": "Bambu Lab",
+      "material": "PETG Basic",
+      "name": "Pine Green",
+      "sku": "30503",
+      "hex": "#034638",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG00-30604",
+      "brand": "Bambu Lab",
+      "material": "PETG Basic",
+      "name": "Navy Blue",
+      "sku": "30604",
+      "hex": "#0086D6",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG00-30108",
+      "brand": "Bambu Lab",
+      "material": "PETG Basic",
+      "name": "Misty Blue",
+      "sku": "30108",
+      "hex": "#688197",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG00-30403",
+      "brand": "Bambu Lab",
+      "material": "PETG Basic",
+      "name": "Dark Beige",
+      "sku": "30403",
+      "hex": "#DBC8B6",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA19-17100",
+      "brand": "Bambu Lab",
+      "material": "PLA Pure",
+      "name": "Pure White",
+      "sku": "17100",
+      "hex": "#FFFFFF",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA19-17101",
+      "brand": "Bambu Lab",
+      "material": "PLA Pure",
+      "name": "Absolute Black",
+      "sku": "17101",
+      "hex": "#000000",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA19-17200",
+      "brand": "Bambu Lab",
+      "material": "PLA Pure",
+      "name": "Milky Pink",
+      "sku": "17200",
+      "hex": "#F7CED7",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA19-17600",
+      "brand": "Bambu Lab",
+      "material": "PLA Pure",
+      "name": "Baby Blue",
+      "sku": "17600",
+      "hex": "#A4DBE8",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA19-17300",
+      "brand": "Bambu Lab",
+      "material": "PLA Pure",
+      "name": "Apricot",
+      "sku": "17300",
+      "hex": "#FFB673",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU06-56100",
+      "brand": "Bambu Lab",
+      "material": "TPU 75A (2.85mm)",
+      "name": "Black",
+      "sku": "56100",
+      "hex": "#000000",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG00-30701",
+      "brand": "Bambu Lab",
+      "material": "PETG Basic",
+      "name": "Purple",
+      "sku": "30701",
+      "hex": "#8A75D1",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG00-30404",
+      "brand": "Bambu Lab",
+      "material": "PETG Basic",
+      "name": "Sunflower Yellow",
+      "sku": "30404",
+      "hex": "#FFB81C",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG00-30504",
+      "brand": "Bambu Lab",
+      "material": "PETG Basic",
+      "name": "Bright Green",
+      "sku": "30504",
+      "hex": "#97D700",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG00-30702",
+      "brand": "Bambu Lab",
+      "material": "PETG Basic",
+      "name": "Hot Pink",
+      "sku": "30702",
+      "hex": "#F277C6",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG03-35100",
+      "brand": "Bambu Lab",
+      "material": "PETG Matte",
+      "name": "White",
+      "sku": "35100",
+      "hex": "#FFFFFF",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG03-35101",
+      "brand": "Bambu Lab",
+      "material": "PETG Matte",
+      "name": "Black",
+      "sku": "35101",
+      "hex": "#000000",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG03-35500",
+      "brand": "Bambu Lab",
+      "material": "PETG Matte",
+      "name": "Lime",
+      "sku": "35500",
+      "hex": "#C0DF16",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG03-35102",
+      "brand": "Bambu Lab",
+      "material": "PETG Matte",
+      "name": "Gray",
+      "sku": "35102",
+      "hex": "#7F7E83",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG03-35700",
+      "brand": "Bambu Lab",
+      "material": "PETG Matte",
+      "name": "Pink",
+      "sku": "35700",
+      "hex": "#FABBCB",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG03-35600",
+      "brand": "Bambu Lab",
+      "material": "PETG Matte",
+      "name": "Baby Blue",
+      "sku": "35600",
+      "hex": "#B9D9EB",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG03-35701",
+      "brand": "Bambu Lab",
+      "material": "PETG Matte",
+      "name": "Rose Beige",
+      "sku": "35701",
+      "hex": "#F0BDA5",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG03-35702",
+      "brand": "Bambu Lab",
+      "material": "PETG Matte",
+      "name": "Violet",
+      "sku": "35702",
+      "hex": "#A7A4E0",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG03-35501",
+      "brand": "Bambu Lab",
+      "material": "PETG Matte",
+      "name": "Avocado Green",
+      "sku": "35501",
+      "hex": "#BCE194",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG03-35400",
+      "brand": "Bambu Lab",
+      "material": "PETG Matte",
+      "name": "Yellow",
+      "sku": "35400",
+      "hex": "#FFD100",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG03-35602",
+      "brand": "Bambu Lab",
+      "material": "PETG Matte",
+      "name": "Dark Blue",
+      "sku": "35602",
+      "hex": "#003087",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG03-35601",
+      "brand": "Bambu Lab",
+      "material": "PETG Matte",
+      "name": "Cyan",
+      "sku": "35601",
+      "hex": "#00A9E0",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG03-35200",
+      "brand": "Bambu Lab",
+      "material": "PETG Matte",
+      "name": "Red",
+      "sku": "35200",
+      "hex": "#D6001C",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG03-35300",
+      "brand": "Bambu Lab",
+      "material": "PETG Matte",
+      "name": "Orange",
+      "sku": "35300",
+      "hex": "#FF671F",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG03-35603",
+      "brand": "Bambu Lab",
+      "material": "PETG Matte",
+      "name": "Turquoise",
+      "sku": "35603",
+      "hex": "#00C7B1",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG03-35703",
+      "brand": "Bambu Lab",
+      "material": "PETG Matte",
+      "name": "Hot Pink",
+      "sku": "35703",
+      "hex": "#EF4A81",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFG03-35801",
+      "brand": "Bambu Lab",
+      "material": "PETG Matte",
+      "name": "Caramel",
+      "sku": "35801",
+      "hex": "#BF9474",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU06-56400",
+      "brand": "Bambu Lab",
+      "material": "TPU 75A (2.85mm)",
+      "name": "Lemon Yellow",
+      "sku": "56400",
+      "hex": "#FBDB65",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU06-56401",
+      "brand": "Bambu Lab",
+      "material": "TPU 75A (2.85mm)",
+      "name": "Dark Ivory",
+      "sku": "56401",
+      "hex": "#F1E6B2",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU06-56500",
+      "brand": "Bambu Lab",
+      "material": "TPU 75A (2.85mm)",
+      "name": "Dark Green",
+      "sku": "56500",
+      "hex": "#617354",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU06-56501",
+      "brand": "Bambu Lab",
+      "material": "TPU 75A (2.85mm)",
+      "name": "Grass Green",
+      "sku": "56501",
+      "hex": "#7CCC6C",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU06-56300",
+      "brand": "Bambu Lab",
+      "material": "TPU 75A (2.85mm)",
+      "name": "Mandarin Orange",
+      "sku": "56300",
+      "hex": "#FFA06A",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU06-56700",
+      "brand": "Bambu Lab",
+      "material": "TPU 75A (2.85mm)",
+      "name": "Purple",
+      "sku": "56700",
+      "hex": "#AD96DC",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU06-56701",
+      "brand": "Bambu Lab",
+      "material": "TPU 75A (2.85mm)",
+      "name": "Pink",
+      "sku": "56701",
+      "hex": "#FABBCB",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU06-56200",
+      "brand": "Bambu Lab",
+      "material": "TPU 75A (2.85mm)",
+      "name": "Red",
+      "sku": "56200",
+      "hex": "#E4002B",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFU06-56600",
+      "brand": "Bambu Lab",
+      "material": "TPU 75A (2.85mm)",
+      "name": "Cyan",
+      "sku": "56600",
+      "hex": "#00A3E1",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA20-18600",
+      "brand": "Bambu Lab",
+      "material": "PLA Palette",
+      "name": "Cyan",
+      "sku": "18600",
+      "hex": "#0090DA",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA20-18200",
+      "brand": "Bambu Lab",
+      "material": "PLA Palette",
+      "name": "Magenta",
+      "sku": "18200",
+      "hex": "#E24585",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA20-18400",
+      "brand": "Bambu Lab",
+      "material": "PLA Palette",
+      "name": "Yellow",
+      "sku": "18400",
+      "hex": "#FCE300",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA20-18100",
+      "brand": "Bambu Lab",
+      "material": "PLA Palette",
+      "name": "White",
+      "sku": "18100",
+      "hex": "#FFFFFF",
+      "source": "bambu"
+    },
+    {
+      "id": "bambu-GFA20-18101",
+      "brand": "Bambu Lab",
+      "material": "PLA Palette",
+      "name": "Key",
+      "sku": "18101",
+      "hex": "#000000",
+      "source": "bambu"
+    }
+  ]
+}

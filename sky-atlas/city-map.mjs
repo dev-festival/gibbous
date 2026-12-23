@@ -44,7 +44,7 @@ function mapSurface(host, id) {
 }
 
 export function cityMap(eventHost, backgroundHost, onChoose) {
-  let zoom = 1024, centerX = 180, centerY = 180, pin;
+  let zoom = 1024, centerX = 180, centerY = 180, pin, mapRevision=0;
   const eventPortal = portal(eventHost);
   const background = mapSurface(backgroundHost, backgroundHost.id);
 
@@ -60,9 +60,10 @@ export function cityMap(eventHost, backgroundHost, onChoose) {
       eventPortal.into.disabled = zoom === maxZoom;
     }
     if (eventRect.width && backdropRect.width && backdropRect.height) {
-      // Continue the portal's projection at the same scale and screen position.
-      background.render(centerX + (backdropRect.left - eventRect.left - eventRect.width / 2) * units,
-        centerY + (backdropRect.top - eventRect.top - eventRect.height / 2) * units,
+      // The map is in a floating tray; keep the backdrop centered on its
+      // geographic view even when the tray moves offscreen.
+      background.render(centerX - backdropRect.width * units / 2,
+        centerY - backdropRect.height * units / 2,
         backdropRect.width * units, backdropRect.height * units, units, pin);
     }
   }
@@ -70,7 +71,9 @@ export function cityMap(eventHost, backgroundHost, onChoose) {
   function pan(dx, dy, units) {
     centerX = clamp(centerX + dx * units, 0, worldWidth);
     centerY = clamp(centerY + dy * units, 0, worldHeight);
+    mapRevision++;
     draw();
+    eventHost.dispatchEvent(new Event('mapframechange'));
   }
 
   function zoomTo(value, svg, anchor) {
@@ -79,7 +82,9 @@ export function cityMap(eventHost, backgroundHost, onChoose) {
     if (anchor) pan(anchor.x - svg.clientWidth / 2, anchor.y - svg.clientHeight / 2,
       worldWidth / svg.clientWidth * (1 / zoom - 1 / next));
     zoom = next;
+    mapRevision++;
     draw();
+    eventHost.dispatchEvent(new Event('mapframechange'));
   }
 
   function selectPoint(point) {
@@ -153,8 +158,10 @@ export function cityMap(eventHost, backgroundHost, onChoose) {
         centerX = x;
         centerY = y;
       }
+      if(pin?.x!==x || pin?.y!==y)mapRevision++;
       pin = {x, y};
     } else {
+      if(pin)mapRevision++;
       pin = undefined;
     }
     draw();
@@ -165,12 +172,14 @@ export function cityMap(eventHost, backgroundHost, onChoose) {
     const {x,y,width,height} = eventPortal.svg.viewBox.baseVal;
     if (!width || !height || pin.x < x || pin.y < y || pin.x > x+width || pin.y > y+height)
       throw Error('Pan the Event Location map to include the pin before downloading.');
-    const selectedPin=pin, bounds=eventPortal.svg.getAttribute('viewBox');
+    const selectedPin=pin, selectedRevision=mapRevision;
+    const spacing=Number(eventPortal.svg.querySelector('pattern').getAttribute('width'));
     const features=await eventPortal.features();
-    if(pin!==selectedPin || bounds!==eventPortal.svg.getAttribute('viewBox'))
-      throw Error('Map view changed during export. Download again to use the new view.');
-    return {x,y,width,height,pin:{...pin}, spacing:Number(eventPortal.svg.querySelector('pattern').getAttribute('width')),
-      features, lat:input.lat, lon:input.lon};
+    // Keep the generated frame if the live map moves before its tiles finish.
+    // Coastline artwork remains available for that original frame.
+    const unchanged=mapRevision===selectedRevision;
+    return {x,y,width,height,pin:{...selectedPin},spacing,
+      features:unchanged?features:null,lat:input.lat,lon:input.lon};
   }
   return {markEvent, printView};
 }

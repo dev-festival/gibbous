@@ -5,6 +5,7 @@ import {unzipSync,strFromU8} from 'fflate';
 for(const tab of ['Calendar','Artist reference']){
   test(tab+' downloads an aligned three-part leap-day card',async({page})=>{
     await page.goto('/',{waitUntil:'domcontentloaded'});
+    await page.getByRole('button',{name:'Open controls',exact:true}).click();
     await page.locator('#date').fill('2004-02-29');
     await page.getByRole('button',{name:'Generate report'}).click();
     await expect(page.locator('#reportTitle')).toContainText('February 2004');
@@ -36,3 +37,19 @@ for(const tab of ['Calendar','Artist reference']){
     }
   });
 }
+
+test('map-off 3MF contains a solid body and chart only',async({page})=>{
+  await page.goto('/');
+  await page.getByRole('button',{name:'Open controls',exact:true}).click();
+  await page.getByLabel('Include location map in PDF and 3MF').uncheck();
+  await page.getByRole('button',{name:'Generate report'}).click();
+  const pending=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Download card 3MF'}).click();
+  const download=await pending;
+  const files=unzipSync(readFileSync(await download.path()));
+  const model=strFromU8(files['3D/3dmodel.model']);
+  expect(model).not.toContain('Event location');
+  expect(model).toContain('Card body');
+  expect(model).toContain('Sky Atlas');
+  expect(model.match(/<component objectid=/g)).toHaveLength(2);
+});

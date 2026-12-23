@@ -1,15 +1,18 @@
-import {chartGeometry,txt,line,mono,center,bold,ink,slate,esc} from './geometry.mjs';
+import {chartGeometry,eventDetail,fitText,txt,line,mono,center,bold,ink,slate,esc} from './geometry.mjs';
 import {eventKeys,local,referenceInput} from './astronomy.mjs';
+import {displayTypeface,bodyTypeface} from './typography.mjs';
 export const pageNames=['Calendar and legend','Tattoo artist reference','Source data and verification'];
 const pad=n=>String(n).padStart(2,'0');
-function footer(i){
+function footer(i,total){
   const name=[pageNames[0],'Tattoo artist reference  /  reduced day labels and phase symbols','Calculation notes and verification'][i];
-  return line(67,863,675,863,'style="stroke:#c7ced3;stroke-width:.7"')+txt(67,886,name,9.5,`fill="${slate}"`)+txt(675,886,pad(i+1)+' / 03',9,mono+' text-anchor="end"');
+  return line(67,863,675,863,'style="stroke:#c7ced3;stroke-width:.7"')+txt(67,886,name,9.5,`fill="${slate}"`)+txt(675,886,pad(i+1)+' / '+pad(total),9,mono+' text-anchor="end"');
 }
-function calendar(r,sparse) {
-  const chart=chartGeometry(r,{sparse});
+function calendar(r,sparse,typography) {
+  const chart=chartGeometry(r,{sparse,typography});
+  const display=displayTypeface(typography), body=bodyTypeface(typography);
+  const mono='font-family="'+body.family+'"';
   let s=`<g transform="translate(${sparse?145:72} 60)">${Object.values(chart.layers).join('')}</g>`;
-  if(r.input.eventName) s+=txt(sparse?145:72,sparse?810:790,r.input.eventName,11,bold);
+  s+=fitText(sparse?145:72,sparse?810:790,eventDetail(r.input),11,466,bold+' data-event-detail="true" font-family="'+display.family+'"',display);
   if(!sparse){
     const b=r.birth;
     s+=`<g transform="translate(552 203)">${chart.legend}</g>`;
@@ -19,10 +22,11 @@ function calendar(r,sparse) {
   return s;
 }
 const deg=n=>(n>=0?'+':'')+n.toFixed(1)+'°';
-function sourcePage(r) {
+function sourcePage(r,typography) {
+  const display=displayTypeface(typography);
   const short=r.monthName.slice(0,3).toUpperCase(),b=r.birth,i=r.input;
   const moment=(i.eventType??'Birth')==='Birth'?'Birth':'Event';
-  let s=txt(66,66,r.monthName.toUpperCase()+' '+r.year+'  /  SOURCE DATA',27,'font-family="serif"');
+  let s=txt(66,66,r.monthName.toUpperCase()+' '+r.year+'  /  SOURCE DATA',27,'font-family="'+display.family+'"');
   s+=txt(66,94,'Daily horizon events in '+r.abbrs+'  ·  Phase illumination sampled at 12:00 local',11,`fill="${slate}"`);
   const cols=[67,135,220,307,393,478,565,655];
   [short,'DAWN','SUNRISE','SUNSET','DUSK','MOONRISE','MOONSET','LIT %'].forEach((h,j)=>s+=txt(cols[j],126,h,10,bold+(j?' '+center:'')));
@@ -36,7 +40,7 @@ function sourcePage(r) {
   }
   s+=txt(67,613,'PRIMARY PHASES  /  '+r.abbrs,11,bold);
   s+=txt(372,613,moment.toUpperCase()+' MOMENT  /  '+new Date(b.ms).toISOString().slice(11,16)+' UTC',11,bold);
-  if(i.eventName) s+=txt(67,694,i.eventName,11,bold);
+  s+=fitText(67,694,eventDetail(i),11,600,bold+' data-event-detail="true" font-family="'+display.family+'"',display);
   r.phases.forEach((p,j)=>s+=txt(67,631+j*15,pad(p.day)+' '+short+'  '+p.time+'   '+p.name,10,mono+' xml:space="preserve"'));
   const snap=['Sun   '+deg(b.sun.alt)+' altitude  /  '+b.sun.az.toFixed(1)+'° azimuth','Moon  '+deg(b.moon.alt)+' altitude  /  '+b.moon.az.toFixed(1)+'° azimuth',b.lit.toFixed(1)+'% illuminated  /  '+b.name.toLowerCase(),new Date(b.ms).toISOString().replace('T',' ').replace('.000Z',' UTC')];
   snap.forEach((a,j)=>s+=txt(372,631+j*15,a,10,mono+' xml:space="preserve"'));
@@ -62,7 +66,7 @@ function sourcePage(r) {
   notes.forEach((n,j)=>s+=txt(67,713+j*14,n,9.6,`fill="${slate}"`));
   return s;
 }
-export function pages(r){
-  return pageNames.map((name,i)=>`<svg xmlns="http://www.w3.org/2000/svg" width="742" height="960" viewBox="0 0 742 960" role="img" aria-label="${esc(name)}" fill="${ink}" font-family="sans-serif"><rect width="742" height="960" fill="white"/>${i===2?sourcePage(r):calendar(r,i===1)}${footer(i)}</svg>`);
+export function pages(r,{withMap=false,typography}={}){
+  return pageNames.map((name,i)=>`<svg xmlns="http://www.w3.org/2000/svg" width="742" height="960" viewBox="0 0 742 960" role="img" aria-label="${esc(name)}" fill="${ink}" font-family="${i===2?'sans-serif':bodyTypeface(typography).family}"><rect width="742" height="960" fill="white"/>${i===2?sourcePage(r,typography):calendar(r,i===1,typography)}${footer(i,withMap?4:3)}</svg>`);
 }
 

@@ -86,3 +86,14 @@
   #banner-message { margin: 3px 0; font: 12px/1.4 var(--font-mono); background: var(--brand-paper); }
   #banner-message:empty { display: none; }
 }
+
+/* Give the atlas more room on desktop without covering the lunar phase row. */
+@media (min-width:761px) {
+  .live-banner {
+    min-height:clamp(320px,23vw,360px);
+    --wordmark-lift:0px;
+    .reading { margin:clamp(32px,3.5vw,50px) 24px 0 max(clamp(24px,6vw,104px),calc((100% - 1280px) / 2 + 64px)); }
+    .wordmark { font-size:clamp(54px,5.7vw,80px); }
+    .banner-heading { margin-bottom:12px; }
+  }
+}

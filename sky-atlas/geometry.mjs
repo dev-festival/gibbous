@@ -1,3 +1,4 @@
+import {defaultTypography,displayTypeface,bodyTypeface} from './typography.mjs';
 export const ink='#151a1e', slate='#485663', grid='#c7ced3';
 export const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 export const num=n=>Number(n.toFixed(3));
@@ -13,6 +14,27 @@ const point=(x,y)=>num(x)+' '+num(y);
 const pad=n=>String(n).padStart(2,'0');
 export function coordinates(i) {
   return Math.abs(i.lat).toFixed(4)+'° '+(i.lat<0?'S':'N')+'   /   '+Math.abs(i.lon).toFixed(4)+'° '+(i.lon<0?'W':'E');
+}
+export function eventDetail(input) {
+  return input.eventDetail || input.eventName || input.eventType || 'Birth';
+}
+function fitTextSize(value,size,width,face) {
+  const estimatedWidth=face?.mono?[...value].length*.65:[...value].reduce((total,c)=>total+(/[ilI.,'!| ]/.test(c)?.35:/[MW@%]/.test(c)?1:.72),0);
+  return Math.min(size,width/Math.max(estimatedWidth,1));
+}
+export function fitText(x,y,value,size,width,style='',face) {
+  return txt(x,y,value,fitTextSize(value,size,width,face),style);
+}
+function subtitleLines(value) {
+  const lines=[];
+  while(value.length){
+    const split=value.length>30 ? value.lastIndexOf(' ',30) : value.length;
+    const minimum=Math.max(1,value.length-(3-lines.length)*30);
+    const end=split>=minimum?split:Math.min(30,value.length);
+    lines.push(value.slice(0,end));
+    value=value.slice(end).trimStart();
+  }
+  return lines;
 }
 export const styles={moonrise:'stroke-width="2.1"',moonset:'stroke-width="1.8" stroke-dasharray="5 3"',rise:'stroke-width="1.1"',set:'stroke-width="1.1"',dawn:'stroke-width=".9" stroke-dasharray="1 2.5"',dusk:'stroke-width=".9" stroke-dasharray="1 2.5"'};
 
@@ -86,8 +108,11 @@ export function chartLegend(birthDay,shortMonth,isBirth=true) {
   return group('legend',txt(0,0,'CHART KEY',14,bold)+entries.map(([name,icon],i)=>`<g transform="translate(0 ${32+i*38.5})">${icon}${txt(41,3,name,10.5)}</g>`).join('')+txt(0,314,'SOLAR ANALEMMA',10,bold)+['Horizontal · equation of time','Vertical · solar declination',`Cross · ${shortMonth} ${birthDay} noon sample`].map((s,i)=>txt(0,336+i*17,s,9.5,`fill="${slate}"`)).join(''));
 }
 // Local chart coordinates, independent of sheet dimensions, translation and footer.
-export function chartGeometry(r,{sparse=false}={}) {
+export function chartGeometry(r,{sparse=false,typography=defaultTypography}={}) {
   const {days,birth,phases,input}=r, last=days.length;
+  const display=displayTypeface(typography), body=bodyTypeface(typography);
+  const mono='font-family="'+body.family+'"';
+  const displayStyle='font-family="'+display.family+'"';
   const x=h=>62+h*275/24, y=d=>140+(d-1)*549/(last-1);
   const newMoons=phases.filter(p=>p.quarter===0);
   const special=new Set([1,7,14,21,last,birth.day,...newMoons.map(p=>p.day)]);
@@ -122,8 +147,27 @@ export function chartGeometry(r,{sparse=false}={}) {
   const seconds=Math.round(Math.abs(r.standard)*60);
   const clock=(r.standard<0?'-':'+')+pad(Math.floor(seconds/3600))+':'+pad(Math.floor(seconds/60)%60)+(seconds%60?':'+pad(seconds%60):'');
   labels+=txt(18,108,'PHASE',10,center+' '+bold)+txt(200,108,'LOCAL TIME  /  '+r.abbrs,10,center+' '+bold)+txt(415,108,'ANALEMMA',10,center+' '+bold)+txt(415,713,r.year+' / 12:00 UTC'+clock,7.8,center+' '+mono);
-  const title=[r.monthName.toUpperCase().split('').join(' '),'/',String(r.year).split('').join(' ')].join('    ');
-  const heading=txt(0,30,title,r.monthName.length>7?31:37,'font-family="serif" xml:space="preserve"')+txt(0,63,coordinates(input),13,mono+' xml:space="preserve"')+line(0,83,466,83);
+  const subtitle=input.subtitle ? subtitleLines(input.subtitle) : [];
+  const title=input.title || (display.script?r.monthName+' / '+r.year:
+    [r.monthName.toUpperCase().split('').join(' '),'/',String(r.year).split('').join(' ')].join('    '));
+  const baseTitleSize=input.title||r.monthName.length<=7?37:31;
+  const desiredTitleSize=baseTitleSize*(typography.titleSize??100)/100;
+  const titleFontSize=fitTextSize(title,Math.min(desiredTitleSize,subtitle.length>=3?40:49),450,display);
+  const titleBaseline=subtitle.length>=4?25:subtitle.length===3?27:30+Math.max(0,titleFontSize-37)*.35;
+  const alignment={left:[0,'start'],center:[233,'middle'],right:[466,'end']}[typography.titleAlign]??[0,'start'];
+  const titleText=txt(alignment[0],titleBaseline,title,titleFontSize,
+    'data-title="true" '+(input.title?'data-custom-title="true" ':'')+
+    displayStyle+' text-anchor="'+alignment[1]+'" xml:space="preserve"');
+  // Give short dedications more presence, with room for four lines at the
+  // character limit beside the coordinates and above the chart divider.
+  const baseSize=subtitle.length<=2?15:subtitle.length===3?13:11;
+  const maxSize=subtitle.length<=1?24:subtitle.length===2?19:subtitle.length===3?14:11;
+  const subtitleSize=Math.min(maxSize,baseSize*typography.subtitleSize/100);
+  const subtitleSpacing=Math.min(subtitle.length<=2?20:subtitle.length===3?14:10,
+    Math.max(subtitle.length<=2?16:subtitle.length===3?14:10,subtitleSize+1));
+  const heading=titleText+txt(0,63,coordinates(input),13,mono+' xml:space="preserve"')
+    +subtitle.map((part,j)=>fitText(466,60+(j-(subtitle.length-1)/2)*subtitleSpacing,part,subtitleSize,224,'data-subtitle="true" text-anchor="end" '+displayStyle,display)).join('')
+    +line(0,83,466,83);
   return {width:466,height:721,layers:{heading:group('heading',heading),axes:group('axes',axes),traces:group('traces',traces),phaseSymbols:group('phase-symbols',icons),labels:group('labels',labels),markers:group('markers',markers),analemma:group('analemma',analemma)},legend:chartLegend(birth.day,r.monthName.slice(0,3),(input.eventType??'Birth')==='Birth')};
 }
 
