@@ -8,6 +8,7 @@ import {mapArtwork} from './print-map.mjs';
 import {defaultTypography} from './typography.mjs';
 import {loadTypography,registerPdfFonts} from './font-rendering.mjs';
 import {createFilamentPicker} from './filament-picker.mjs';
+import {createAtlasTuners} from './atlas-tuner.mjs';
 import {startBanner} from './banner.mjs';
 import cities from 'city-timezones/data/cityMap.json';
 const el=id=>document.getElementById(id);
@@ -51,6 +52,7 @@ let report, selected=0, selectedChart=0, cityChosen=true, matchButtons=[];
 let generatedMap=true, mapSnapshot, mapRequest=0;
 let modelCache=new Map(), modelRequest=0, printViewer, displayedReport, displayedArtist, displayedTypography;
 let typography=defaultTypography;
+const tuners=createAtlasTuners(el('atlasTuners'),applyTuning);
 const catalog=[{city:'Lawrenceville',province:'Georgia',country:'USA',lat:referenceInput.lat,lng:referenceInput.lon,timezone:referenceInput.zone},...cities.filter(c=>zones.includes(c.timezone))];
 const findCities = createCitySearch(catalog, zones);
 const syncBanner = startBanner();
@@ -203,8 +205,35 @@ for(const id of ['title','subtitle','eventDetail'])el(id).oninput=markPending;
 el('event-map').addEventListener('mapframechange',()=>{
   if(mapEnabled() || el('includeMap').checked)markPending();
 });
+function applyTuning({month,day,year,time}){
+  const pad=n=>String(n).padStart(2,'0');
+  const date=year+'-'+pad(month)+'-'+pad(day), clock=pad(Math.floor(time/60))+':'+pad(time%60);
+  const previous=report.input, instants=possibleInstants(date,clock,previous.zone);
+  if(!instants.length){
+    el('tuningStatus').textContent='This local time was skipped. Choose another time.';
+    return;
+  }
+  const occurrence=instants.length===2?(previous.occurrence??0):undefined;
+  try{
+    report=calculate({...previous,date,time:clock,occurrence});
+  }catch(error){
+    el('tuningStatus').textContent=error.message;
+    return;
+  }
+  el('date').value=date;
+  el('time').value=clock;
+  checkClock();
+  if(el('zone').value===previous.zone && occurrence!==undefined)el('occurrence').value=String(occurrence);
+  modelCache=new Map();
+  el('tuningStatus').textContent=instants.length===2?'Repeated local time · '+(occurrence?'second':'first')+' occurrence':'';
+  if(el('pendingReport').hidden)el('kind').textContent='YOUR REPORT';
+  updatePreview();
+  el('status').textContent='Report ready for '+previous.place+'.';
+}
 function showReport(input,example=false){
   report=calculate({...input,...customization()});
+  tuners.sync(report.input);
+  el('tuningStatus').textContent='';
   generatedMap=el('includeMap').checked;
   // Freeze the map and all mesh inputs together when the report is generated.
   mapSnapshot=generatedMap?printView(report.input):Promise.resolve(null);
