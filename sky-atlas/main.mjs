@@ -54,15 +54,18 @@ let generatedMap=true, mapSnapshot, mapRequest=0;
 let modelCache=new Map(), modelRequest=0, printViewer, displayedReport, displayedArtist, displayedTypography;
 let typography=defaultTypography;
 const tuners=createAtlasTuners(el('atlasTuners'),applyTuning);
-const latitudeDial=createCoordinateDial(el('latitudeDial'),true,lat=>setCity({city:'',label:'Manual coordinates',lat,lng:el('lon').valueAsNumber}));
-const longitudeDial=createCoordinateDial(el('longitudeDial'),false,lng=>setCity({city:'',label:'Manual coordinates',lat:el('lat').valueAsNumber,lng}));
+const latitudeDial=createCoordinateDial(el('latitudeDial'),true,(lat,commit)=>setCity({city:'',label:'Manual coordinates',lat,lng:longitudeDial.value},true,commit));
+const longitudeDial=createCoordinateDial(el('longitudeDial'),false,(lng,commit)=>setCity({city:'',label:'Manual coordinates',lat:latitudeDial.value,lng},true,commit));
 const catalog=[{city:'Lawrenceville',province:'Georgia',country:'USA',lat:referenceInput.lat,lng:referenceInput.lon,timezone:referenceInput.zone},...cities.filter(c=>zones.includes(c.timezone))];
 const findCities = createCitySearch(catalog, zones);
 const syncBanner = startBanner();
 let searchTimer, searchRequest;
-const {markEvent, printView} = cityMap(el('event-map'), el('map-background'), (lat, lng) => {
-  setCity({city:'', label:'Dropped pin', lat, lng}, false);
+const {markEvent, printView, recenterPin} = cityMap(el('event-map'), el('map-background'), (lat, lng) => {
+  setCity({city:'', label:'Dropped pin', lat, lng},false);
+}, ({lat,lng})=>{
+  latitudeDial.sync(lat);longitudeDial.sync(lng);
 });
+document.querySelector('.finder-center').onclick=recenterPin;
 const tabButtons=[...el('tabs').querySelectorAll('button')];
 function mapEnabled(){ return generatedMap; }
 function markPending(){
@@ -209,36 +212,43 @@ function updateMapOption(){
 }
 el('includeMap').onchange=markPending;
 for(const id of ['title','subtitle','eventDetail'])el(id).oninput=markPending;
-el('event-map').addEventListener('mapframechange',()=>{
-  if(mapEnabled() || el('includeMap').checked){
-    markPending();
-    document.querySelector('.finder-apply').classList.add('pending');
-  }
-});
 function applyTuning({month,day,year,time}){
   const pad=n=>String(n).padStart(2,'0');
   const date=year+'-'+pad(month)+'-'+pad(day), clock=pad(Math.floor(time/60))+':'+pad(time%60);
   el('date').value=date;
   el('time').value=clock;
   checkClock();
-  const previous=report.input, instants=possibleInstants(date,clock,previous.zone);
+  applyLiveReport();
+}
+function selectedLocation(){
+  return {zone:el('zone').value,lat:el('lat').valueAsNumber,lon:el('lon').valueAsNumber,place:el('place').textContent};
+}
+function applyLiveReport(refreshLocationMap=false, chosenOccurrence){
+  const previous=report.input, location=cityChosen?selectedLocation():previous;
+  const date=el('date').value, clock=el('time').value;
+  const instants=possibleInstants(date,clock,location.zone);
   if(!instants.length){
-    el('tuningStatus').textContent='This local time was skipped. Choose another time.';
+    el('tuningStatus').textContent=location.zone?'This local time was skipped. Choose another time.':'No supported time zone for this location.';
     return;
   }
-  const occurrence=instants.length===2?(previous.occurrence??0):undefined;
+  const occurrence=instants.length===2?(chosenOccurrence??(previous.zone===location.zone?previous.occurrence:undefined)??0):undefined;
   try{
-    report=calculate({...previous,date,time:clock,occurrence});
+    report=calculate({...previous,...location,date,time:clock,occurrence});
   }catch(error){
     el('tuningStatus').textContent=error.message;
     return;
   }
-  if(el('zone').value===previous.zone && occurrence!==undefined)el('occurrence').value=String(occurrence);
+  if(cityChosen && occurrence!==undefined)el('occurrence').value=String(occurrence);
+  if(refreshLocationMap || previous.lat!==report.input.lat || previous.lon!==report.input.lon)snapshotMap();
   modelCache=new Map();
   el('tuningStatus').textContent=instants.length===2?'Repeated local time · '+(occurrence?'second':'first')+' occurrence':'';
   if(el('pendingReport').hidden)el('kind').textContent='YOUR REPORT';
   updatePreview();
-  el('status').textContent='Report ready for '+previous.place+'.';
+  el('status').textContent='Report ready for '+report.input.place+'.';
+}
+function snapshotMap(){
+  mapSnapshot=generatedMap?printView(report.input):Promise.resolve(null);
+  mapSnapshot.catch(()=>{}); // The preview/export surfaces any map error when requested.
 }
 function showReport(input,example=false){
   report=calculate({...input,...customization()});
@@ -246,13 +256,11 @@ function showReport(input,example=false){
   el('tuningStatus').textContent='';
   generatedMap=el('includeMap').checked;
   // Freeze the map and all mesh inputs together when the report is generated.
-  mapSnapshot=generatedMap?printView(report.input):Promise.resolve(null);
-  mapSnapshot.catch(()=>{}); // The preview/export surfaces any map error when requested.
+  snapshotMap();
   modelCache=new Map();
   if(selected!==4)selected=0;
   el('kind').textContent=example?'REFERENCE PREVIEW':'YOUR REPORT';
   el('pendingReport').hidden=true;
-  document.querySelector('.finder-apply').classList.remove('pending');
   updateMapOption();
   updatePreview();
   el('status').textContent='Report ready for '+input.place+'.';
@@ -263,23 +271,22 @@ function clearResults(){
   el('matches').replaceChildren();
   matchButtons=[];
 }
-function details(recenter = true){
+function details(recenter = true, commit=true){
   const lat = el('lat').valueAsNumber, lon = el('lon').valueAsNumber;
   const valid = el('lat').validity.valid && el('lon').validity.valid && el('zone').validity.valid;
   markEvent(lat, lon, recenter);
-  syncBanner(valid ? {lat, lon, zone:el('zone').value, place:el('place').textContent} : null);
+  if(commit)syncBanner(valid && el('zone').value ? selectedLocation() : null);
   el('coords').textContent=coordinates({lat:+el('lat').value,lon:+el('lon').value});
   el('timezone').textContent=el('zone').value;
 }
-function setCity(c, recenter = true){
-  markPending();
-  document.querySelector('.finder-apply').classList.add('pending');
-  el('city').value=c.city;
+function setCity(c, recenter = true, commit=true){
+  el('city').value=placeName(c);
   const zone = c.timezone ?? lookupTimeZone(c.lat, c.lng);
   el('lat').value=c.lat;el('lon').value=c.lng;el('zone').value=zones.includes(zone) ? zone : '';
   latitudeDial.sync(c.lat);longitudeDial.sync(c.lng);
   el('place').textContent=placeName(c);cityChosen=true;
-  clearResults();details(recenter);checkClock();
+  clearResults();details(recenter,commit);checkClock();
+  if(report && commit)applyLiveReport(true);
 }
 function checkClock(){
   const instants=possibleInstants(el('date').value,el('time').value,el('zone').value);
@@ -293,11 +300,8 @@ function checkClock(){
 el('zone').add(new Option('Choose a time zone',''));
 zones.forEach(z=>el('zone').add(new Option(z,z)));
 el('city').oninput=()=>{
-  markPending();
   reportError('');
-  syncBanner(null);
-  markEvent(null, null);
-  cityChosen=false;el('place').textContent='Select a result or drop a pin';el('coords').textContent='';el('timezone').textContent='';
+  cityChosen=false;
   clearResults();
   const q=el('city').value.trim();
   if(!q)return;
@@ -316,7 +320,9 @@ el('city').oninput=()=>{
   }, 250);
 };
 el('city').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();matchButtons[0]?.click();return;}if(e.key==='ArrowDown'&&matchButtons.length){e.preventDefault();matchButtons[0].focus();}};
-el('occurrence').oninput=markPending;
+el('occurrence').oninput=()=>{
+  if(el('occurrence').value!=='')applyLiveReport(false,Number(el('occurrence').value));
+};
 el('occurrence').addEventListener('invalid',()=>{
   if(controlsOpen && overlayTray.matches)setControls(false);
 });

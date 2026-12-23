@@ -46,14 +46,14 @@
   <div class="finder-instrument">
     <div id="event-map"></div>
     <div id="latitudeDial" class="coordinate-dial latitude-dial"></div>
-    <button class="finder-apply" type="submit" form="form" aria-label="Apply location" title="Apply location"><span class="finder-crosshair" aria-hidden="true"></span></button>
+    <button class="finder-center" type="button" aria-label="Center on selected location" title="Center on selected location"><span class="finder-crosshair" aria-hidden="true"></span></button>
     <div id="longitudeDial" class="coordinate-dial longitude-dial"></div>
   </div>
   <div class="location">
     <label class="sr" for="city">Event location</label>
-    <div class="finder-search"><span aria-hidden="true"></span><input type="search" id="city" value="Lawrenceville" placeholder="Search places or addresses" spellcheck="false" autocomplete="off"></div>
+    <div class="finder-search"><span aria-hidden="true"></span><input type="search" id="city" value="Lawrenceville, Georgia, USA" placeholder="Search places or addresses" spellcheck="false" autocomplete="off"></div>
     <div id="matches" aria-live="polite"></div>
-    <div class="finder-readout" aria-live="polite"><strong id="place"></strong><span id="coords" class="sr"></span><span id="timezone"></span></div>
+    <div class="sr" aria-live="polite"><strong id="place"></strong><span id="coords"></span><span id="timezone"></span></div>
   </div>
   <input type="number" step="any" min="-90" max="90" id="lat" form="form" hidden><input type="number" step="any" min="-180" max="180" id="lon" form="form" hidden><select id="zone" form="form" hidden></select>
   <label id="fold" hidden>Repeated local time<select id="occurrence" form="form"><option value="">Choose occurrence</option></select></label>

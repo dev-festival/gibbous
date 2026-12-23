@@ -8,7 +8,6 @@ test('select a searched location, generate sheets and open the downloaded PDF',a
   await page.locator('#matches button').filter({hasText:'Georgia'}).click();
   await expect(page.getByLabel('Confirm this location')).toHaveCount(0);
   await tuneDateTime(page,'1987-07-14','07:15');
-  await page.getByRole('button',{name:'Apply location'}).click();
   await expect(page.locator('#kind')).toHaveText('YOUR REPORT');
   await page.screenshot({path:testInfo.outputPath('studio.png')});
   for(const [j,name] of ['Calendar','Artist reference','Source data'].entries()){
@@ -37,7 +36,6 @@ test('reject spring gap, resolve autumn fold and change birthplace',async({page}
   await tuneDateTime(page,'2024-11-03','01:30');
   await expect(page.locator('#fold')).toBeVisible();
   await page.locator('#occurrence').selectOption('1');
-  await page.getByRole('button',{name:'Apply location'}).click();
   await expect(page.locator('#sheets > svg').nth(2)).toContainText('2024-11-03 06:30:00 UTC');
   await expect(page.locator('#sheets > svg').nth(2)).toContainText('Independent source comparison has not been run');
   await page.setViewportSize({width:375,height:800});
@@ -52,18 +50,25 @@ test('manual coordinates generate a polar report with missing events',async({pag
   const longitude=page.getByRole('slider',{name:'Longitude'});
   await expect(latitude).toHaveAttribute('aria-orientation','vertical');
   await expect(longitude).toHaveAttribute('aria-orientation','horizontal');
+  await expect(page.locator('#kind')).toHaveText('YOUR REPORT');
+  const pinLongitude=Number(await page.locator('#lon').inputValue());
+  await page.locator('#event-map .map-surface').press('ArrowRight');
+  await expect.poll(async()=>Number(await longitude.getAttribute('aria-valuenow'))).toBeGreaterThan(pinLongitude);
+  await expect.poll(async()=>Number(await page.locator('#lon').inputValue())).toBeCloseTo(pinLongitude,5);
+  await page.getByRole('button',{name:'Center on selected location'}).click();
+  await expect.poll(async()=>Number(await longitude.getAttribute('aria-valuenow'))).toBeCloseTo(pinLongitude,5);
   await latitude.press('ArrowUp');
   const before=Number(await longitude.getAttribute('aria-valuenow'));
   const box=await longitude.boundingBox();
   await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
   await page.mouse.down();
   await page.mouse.move(box.x+box.width/2-20,box.y+box.height/2,{steps:4});
-  await page.mouse.up();
   await expect.poll(async()=>Number(await page.locator('#lon').inputValue())).toBeCloseTo(before+.1,4);
+  await page.mouse.up();
   await expect(page.locator('#place')).toHaveText('Manual coordinates');
   await expect(page.locator('#zone')).toHaveValue('Arctic/Longyearbyen');
-  await page.getByRole('button',{name:'Apply location'}).click();
   await expect(page.locator('#reportTitle')).toHaveText('December 2020');
+  await expect(page.locator('#sheets > svg').first()).toContainText(await page.locator('#coords').textContent());
   await expect(page.locator('#sheets > svg').nth(2)).toContainText('Arctic/Longyearbyen');
   await expect(page.locator('#sheets > svg').nth(2)).toContainText('—');
 });
@@ -92,13 +97,21 @@ test('custom event name appears across the report',async({page})=>{
 test('require a selected location before generating and accept a dropped pin directly',async({page})=>{
   await page.goto('/');
   await page.locator('#city').fill('Unselected search text');
-  await page.getByRole('button',{name:'Apply location'}).click();
-  await expect(page.locator('#locationError')).toContainText('Choose a location result');
+  await page.getByRole('button',{name:'Open controls',exact:true}).click();
+  await page.getByRole('button',{name:'Generate report'}).click();
+  await expect(page.locator('#error')).toContainText('Choose a location result');
+  await page.getByRole('button',{name:'Close controls',exact:true}).click();
   await expect(page.locator('#kind')).not.toHaveText('YOUR REPORT');
-  await page.locator('#event-map .map-surface').click();
+  await page.locator('#event-map .map-surface').click({position:{x:40,y:40}});
+  await expect(page.locator('#city')).toHaveValue('Dropped pin');
   await expect(page.locator('#place')).toHaveText('Dropped pin');
-  await page.getByRole('button',{name:'Apply location'}).click();
   await expect(page.locator('#kind')).toHaveText('YOUR REPORT');
+  await page.getByRole('button',{name:'Center on selected location'}).click();
+  expect(await page.locator('#event-map .map-surface').evaluate(svg=>{
+    const {x,y,width,height}=svg.viewBox.baseVal;
+    const pin=svg.querySelector('circle');
+    return Math.hypot(pin.cx.baseVal.value-x-width/2,pin.cy.baseVal.value-y-height/2);
+  })).toBeLessThan(1e-6);
 });
 
 test('personalization and map toggle update the preview and exported PDF',async({page})=>{

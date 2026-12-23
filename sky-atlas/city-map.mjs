@@ -43,7 +43,7 @@ function mapSurface(host, id) {
   return {svg, render, features: terrain.features};
 }
 
-export function cityMap(eventHost, backgroundHost, onChoose) {
+export function cityMap(eventHost, backgroundHost, onChoose, onMove) {
   let zoom = 1024, centerX = 180, centerY = 180, pin, mapRevision=0;
   const eventPortal = portal(eventHost);
   const background = mapSurface(backgroundHost, backgroundHost.id);
@@ -72,7 +72,12 @@ export function cityMap(eventHost, backgroundHost, onChoose) {
     centerY = clamp(centerY + dy * units, 0, worldHeight);
     mapRevision++;
     draw();
+    onMove(centerCoordinates());
     eventHost.dispatchEvent(new Event('mapframechange'));
+  }
+
+  function centerCoordinates(){
+    return {lat:unprojectLatitude(centerY),lng:centerX-180};
   }
 
   function zoomTo(value, svg, anchor) {
@@ -153,9 +158,10 @@ export function cityMap(eventHost, backgroundHost, onChoose) {
   function markEvent(lat, lon, recenter = true) {
     if (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
       const x = 180 + lon, y = projectLatitude(lat);
-      if (recenter && (pin?.x !== x || pin?.y !== y)) {
+      if (recenter && (centerX!==x || centerY!==y)) {
         centerX = x;
         centerY = y;
+        mapRevision++;
       }
       if(pin?.x!==x || pin?.y!==y)mapRevision++;
       pin = {x, y};
@@ -164,6 +170,16 @@ export function cityMap(eventHost, backgroundHost, onChoose) {
       pin = undefined;
     }
     draw();
+  }
+  function recenterPin(){
+    if(!pin)return;
+    if(centerX!==pin.x || centerY!==pin.y){
+      centerX=pin.x;centerY=pin.y;
+      mapRevision++;
+      draw();
+      eventHost.dispatchEvent(new Event('mapframechange'));
+    }
+    onMove(centerCoordinates());
   }
   async function printView(input) {
     if (!pin || pin.x !== 180 + input.lon || pin.y !== projectLatitude(input.lat))
@@ -180,5 +196,5 @@ export function cityMap(eventHost, backgroundHost, onChoose) {
     return {x,y,width,height,pin:{...selectedPin},spacing,
       features:unchanged?features:null,lat:input.lat,lon:input.lon};
   }
-  return {markEvent, printView};
+  return {markEvent, printView, recenterPin};
 }

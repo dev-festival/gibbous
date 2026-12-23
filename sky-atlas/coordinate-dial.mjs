@@ -34,20 +34,25 @@ export function createCoordinateDial(host,latitude,onChange){
   const axis=event=>latitude?event.clientY:event.clientX;
   scale.addEventListener('pointerdown',event=>{
     if(event.button!==0)return;
-    drag={start:axis(event),value};
+    drag={start:axis(event),value,moved:false};
     scale.setPointerCapture(event.pointerId);
     scale.focus({preventScroll:true});
     scale.classList.add('dragging');
   });
   scale.addEventListener('pointermove',event=>{
-    if(drag)paint(Math.round((drag.value-direction*(axis(event)-drag.start)*degreesPerPixel)*10000)/10000);
+    if(!drag)return;
+    const next=clamp(Math.round((drag.value-direction*(axis(event)-drag.start)*degreesPerPixel)*10000)/10000,limit);
+    if(next===value)return;
+    drag.moved=true;
+    paint(next);
+    onChange(value,false);
   });
   function release(){
     if(!drag)return;
-    const start=drag.value;
+    const moved=drag.moved;
     drag=undefined;
     scale.classList.remove('dragging');
-    if(value!==start)onChange(value);
+    if(moved)onChange(value);
   }
   scale.addEventListener('pointerup',release);
   scale.addEventListener('pointercancel',release);
@@ -66,5 +71,5 @@ export function createCoordinateDial(host,latitude,onChange){
     adjust(value+steps[event.key]);
   });
   paint(0);
-  return {sync:paint};
+  return {sync:paint,get value(){return value;}};
 }

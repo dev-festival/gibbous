@@ -279,9 +279,9 @@ html { overflow-x:hidden; }
 .finder-crosshair::before { width:26px; height:1px; }
 .finder-crosshair::after { width:1px; height:26px; }
 .finder-search { position:relative; }
-.finder-search > span { position:absolute; width:12px; height:12px; left:10px; top:10px; border:1.5px solid #c7d6be; border-radius:50%; pointer-events:none; }
+.finder-search > span { position:absolute; width:12px; height:12px; left:11px; top:13px; border:1.5px solid #c7d6be; border-radius:50%; pointer-events:none; }
 .finder-search > span::after { content:''; position:absolute; width:6px; height:1.5px; background:#c7d6be; transform:rotate(45deg); top:10px; left:8px; }
-.location-finder #city { height:34px; padding-left:30px; margin:0; background:#314b40; color:#f4f1de; border-color:#648074; font:13px var(--font-sans); }
+.location-finder #city { height:40px; padding:0 8px 0 32px; margin:0; background:transparent; color:#f4f1de; border:0; border-radius:0; font:13px var(--font-sans); outline:none; }
 .location-finder #matches:not(:empty) { margin:6px 0; max-height:210px; overflow:auto; }
 .location-finder #matches button { font-size:12px; line-height:1.4; }
 .location-finder #matches button:hover { background:var(--brand-linen); }
@@ -311,7 +311,7 @@ html { overflow-x:hidden; }
 .location-finder .map-tools span { padding-inline:4px; font-size:10px; }
 .location-finder .map-tools button { width:32px; min-height:29px; background:transparent; border-color:#a6b3a1; font-family:var(--font-mono); }
 .location-finder .map-tools button:hover:not(:disabled) { background:#eff2e8; }
-.location-finder .location { padding:8px 10px; border:1px solid #3e514a; border-radius:3px; background:#263d34; color:#f4f1de; gap:5px; }
+.location-finder .location { padding:0; border:1px solid #3e514a; border-radius:3px; background:#263d34; color:#f4f1de; gap:0; }
 .location-finder .location strong { font-size:13px; font-weight:600; line-height:1.4; }
 .location-finder .location span { color:#c7d6be; font-size:11px; }
 .location-finder .error { font-size:12px; line-height:1.4; margin:10px 0; }
@@ -333,12 +333,11 @@ html { overflow-x:hidden; }
 .finder-instrument .map-tools span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); padding:0; }
 .finder-instrument .map-tools button { width:26px; min-height:26px; }
 .finder-instrument .map-tools button:first-of-type { border-left:0; }
-.finder-apply { grid-column:2; grid-row:1; display:grid; place-items:center; border:1px solid var(--brand-border); border-radius:3px; background:var(--brand-linen); color:var(--brand-ink); padding:0; }
-.finder-apply:hover,.finder-apply:focus-visible { border-color:var(--brand-accent-dark); background:#e9dfc9; }
-.finder-apply.pending { color:#7a531d; border-color:var(--brand-accent-dark); background:#eee2c8; }
-.finder-apply .finder-crosshair { width:17px; height:17px; border-color:currentColor; }
-.finder-apply .finder-crosshair::before { width:23px; background:currentColor; }
-.finder-apply .finder-crosshair::after { height:23px; background:currentColor; }
+.finder-center { grid-column:2; grid-row:1; display:grid; place-items:center; border:1px solid var(--brand-border); border-radius:3px; background:var(--brand-linen); color:var(--brand-ink); padding:0; }
+.finder-center:hover,.finder-center:focus-visible { border-color:var(--brand-accent-dark); background:#e9dfc9; }
+.finder-center .finder-crosshair { width:17px; height:17px; border-color:currentColor; }
+.finder-center .finder-crosshair::before { width:23px; background:currentColor; }
+.finder-center .finder-crosshair::after { height:23px; background:currentColor; }
 .coordinate-dial { min-width:0; display:flex; flex-direction:column; gap:3px; }
 .latitude-dial { grid-column:2; grid-row:2; min-height:140px; }
 .longitude-dial { grid-column:1/-1; grid-row:3; }
@@ -360,9 +359,10 @@ html { overflow-x:hidden; }
 .latitude-dial .coordinate-tick.major::before { top:50%; left:0; height:1px; width:11px; }
 .latitude-dial .coordinate-needle { top:50%; left:0; bottom:auto; width:12px; height:2px; }
 .latitude-dial .coordinate-needle::before { left:0; top:50%; transform:translateY(-50%); border-top-color:transparent; border-left-color:var(--brand-accent-dark); }
-.finder-readout { display:grid; gap:3px; padding:2px 1px 0; }
 .location-finder #city::placeholder { color:#c7d6be; }
-.location-finder #matches:not(:empty) { color:#f4f1de; font-size:12px; margin:3px 0; }
+.location-finder .location:focus-within { outline:2px solid var(--brand-accent-dark); outline-offset:2px; }
+.location-finder #matches:empty { display:none; }
+.location-finder #matches:not(:empty) { color:#f4f1de; font-size:12px; margin:3px 8px 8px; }
 .location-finder #matches button { background:#314b40; color:#f4f1de; border-color:#648074; }
 .location-finder #matches button:hover { background:#476655; }
 .location-finder #fold { margin:8px 0 0; font-size:12px; }
