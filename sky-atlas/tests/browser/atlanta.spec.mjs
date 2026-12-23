@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {tuneDateTime} from './date-time.mjs';
 import {mkdirSync,readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {decode} from 'fast-png';
@@ -28,11 +29,10 @@ for(const date of ['1989-09-01','1989-10-13']){
   test('Atlanta preview and downloaded chart ink agree for '+date,async({page},info)=>{
     await page.setViewportSize({width:1600,height:1100});
     await page.goto('/');
-    await page.getByRole('button',{name:'Open controls',exact:true}).click();
     await page.locator('#city').fill('Atlanta');
     await page.locator('#matches button').filter({hasText:'Georgia'}).click();
-    await page.locator('#date').fill(date);
-    await page.getByRole('button',{name:'Generate report'}).click();
+    await tuneDateTime(page,date);
+    await page.getByRole('button',{name:'Apply location'}).click();
     await expect(page.locator('#kind')).toHaveText('YOUR REPORT');
     await page.addStyleTag({content:'#sheets > svg {width:742px!important;height:960px!important;max-width:none!important}'});
     const download=page.waitForEvent('download');

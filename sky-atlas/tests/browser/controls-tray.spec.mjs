@@ -5,7 +5,11 @@ test('the atlas starts as a clean display and the right tray preserves all editi
   await page.setViewportSize({width:1440,height:900});
   await page.goto('/');
   const tray=page.locator('#controlsTray'), open=page.getByRole('button',{name:'Open controls',exact:true});
+  const finder=page.getByRole('complementary',{name:'Location finder'});
   await expect(page.locator('#sheets > svg').first()).toBeVisible();
+  await expect(finder).toBeVisible();
+  await expect(finder.locator('#city')).toBeVisible();
+  expect((await finder.boundingBox()).x).toBeLessThan((await page.locator('.preview').boundingBox()).x);
   await expect(tray).toBeHidden();
   await expect(open).toHaveAttribute('aria-expanded','false');
   await expect(page.getByRole('button',{name:'Generate report'})).toHaveCount(0);
@@ -27,6 +31,7 @@ test('the atlas starts as a clean display and the right tray preserves all editi
   await expect(tray).toBeHidden();
   await open.click();
   await expect(tray).toBeVisible();
+  await expect(tray.locator('#city')).toHaveCount(0);
   await expect(page.locator('#openControls')).toHaveAttribute('aria-expanded','true');
   await expect(page.getByRole('button',{name:'Generate report'})).toBeVisible();
   await expect(page.locator('#modelControls')).toBeVisible();

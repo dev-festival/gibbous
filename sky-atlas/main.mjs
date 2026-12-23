@@ -9,6 +9,7 @@ import {defaultTypography} from './typography.mjs';
 import {loadTypography,registerPdfFonts} from './font-rendering.mjs';
 import {createFilamentPicker} from './filament-picker.mjs';
 import {createAtlasTuners} from './atlas-tuner.mjs';
+import {createCoordinateDial} from './coordinate-dial.mjs';
 import {startBanner} from './banner.mjs';
 import cities from 'city-timezones/data/cityMap.json';
 const el=id=>document.getElementById(id);
@@ -53,6 +54,8 @@ let generatedMap=true, mapSnapshot, mapRequest=0;
 let modelCache=new Map(), modelRequest=0, printViewer, displayedReport, displayedArtist, displayedTypography;
 let typography=defaultTypography;
 const tuners=createAtlasTuners(el('atlasTuners'),applyTuning);
+const latitudeDial=createCoordinateDial(el('latitudeDial'),true,lat=>setCity({city:'',label:'Manual coordinates',lat,lng:el('lon').valueAsNumber}));
+const longitudeDial=createCoordinateDial(el('longitudeDial'),false,lng=>setCity({city:'',label:'Manual coordinates',lat:el('lat').valueAsNumber,lng}));
 const catalog=[{city:'Lawrenceville',province:'Georgia',country:'USA',lat:referenceInput.lat,lng:referenceInput.lon,timezone:referenceInput.zone},...cities.filter(c=>zones.includes(c.timezone))];
 const findCities = createCitySearch(catalog, zones);
 const syncBanner = startBanner();
@@ -66,6 +69,10 @@ function markPending(){
   if(!report)return;
   el('kind').textContent='PREVIOUS PREVIEW';
   el('pendingReport').hidden=false;
+}
+function reportError(message){
+  el('error').textContent=message;
+  el('locationError').textContent=message;
 }
 function customization(){
   return Object.fromEntries(['title','subtitle','eventDetail'].map(id=>[id,el(id).value.trim()]));
@@ -203,11 +210,17 @@ function updateMapOption(){
 el('includeMap').onchange=markPending;
 for(const id of ['title','subtitle','eventDetail'])el(id).oninput=markPending;
 el('event-map').addEventListener('mapframechange',()=>{
-  if(mapEnabled() || el('includeMap').checked)markPending();
+  if(mapEnabled() || el('includeMap').checked){
+    markPending();
+    document.querySelector('.finder-apply').classList.add('pending');
+  }
 });
 function applyTuning({month,day,year,time}){
   const pad=n=>String(n).padStart(2,'0');
   const date=year+'-'+pad(month)+'-'+pad(day), clock=pad(Math.floor(time/60))+':'+pad(time%60);
+  el('date').value=date;
+  el('time').value=clock;
+  checkClock();
   const previous=report.input, instants=possibleInstants(date,clock,previous.zone);
   if(!instants.length){
     el('tuningStatus').textContent='This local time was skipped. Choose another time.';
@@ -220,9 +233,6 @@ function applyTuning({month,day,year,time}){
     el('tuningStatus').textContent=error.message;
     return;
   }
-  el('date').value=date;
-  el('time').value=clock;
-  checkClock();
   if(el('zone').value===previous.zone && occurrence!==undefined)el('occurrence').value=String(occurrence);
   modelCache=new Map();
   el('tuningStatus').textContent=instants.length===2?'Repeated local time · '+(occurrence?'second':'first')+' occurrence':'';
@@ -242,6 +252,7 @@ function showReport(input,example=false){
   if(selected!==4)selected=0;
   el('kind').textContent=example?'REFERENCE PREVIEW':'YOUR REPORT';
   el('pendingReport').hidden=true;
+  document.querySelector('.finder-apply').classList.remove('pending');
   updateMapOption();
   updatePreview();
   el('status').textContent='Report ready for '+input.place+'.';
@@ -262,10 +273,11 @@ function details(recenter = true){
 }
 function setCity(c, recenter = true){
   markPending();
+  document.querySelector('.finder-apply').classList.add('pending');
   el('city').value=c.city;
   const zone = c.timezone ?? lookupTimeZone(c.lat, c.lng);
   el('lat').value=c.lat;el('lon').value=c.lng;el('zone').value=zones.includes(zone) ? zone : '';
-  if (!el('zone').value) el('manual').open = true;
+  latitudeDial.sync(c.lat);longitudeDial.sync(c.lng);
   el('place').textContent=placeName(c);cityChosen=true;
   clearResults();details(recenter);checkClock();
 }
@@ -276,11 +288,13 @@ function checkClock(){
   el('occurrence').required=repeated;
   el('occurrence').replaceChildren(new Option('Choose occurrence',''));
   if(repeated) instants.forEach((ms,j)=>el('occurrence').add(new Option((j?'Second':'First')+' · '+local(ms,el('zone').value).format('z (Z)')+' · '+new Date(ms).toISOString().slice(11,16)+' UTC',String(j))));
-  el('error').textContent=(!instants.length && el('zone').value && el('date').value && el('time').value)?'This local time was skipped or is invalid. Enter a valid time.':'';
+  reportError(!el('zone').value?'No supported time zone for this location.':!instants.length && el('date').value && el('time').value?'This local time was skipped or is invalid. Enter a valid time.':'');
 }
 el('zone').add(new Option('Choose a time zone',''));
 zones.forEach(z=>el('zone').add(new Option(z,z)));
 el('city').oninput=()=>{
+  markPending();
+  reportError('');
   syncBanner(null);
   markEvent(null, null);
   cityChosen=false;el('place').textContent='Select a result or drop a pin';el('coords').textContent='';el('timezone').textContent='';
@@ -302,9 +316,10 @@ el('city').oninput=()=>{
   }, 250);
 };
 el('city').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();matchButtons[0]?.click();return;}if(e.key==='ArrowDown'&&matchButtons.length){e.preventDefault();matchButtons[0].focus();}};
-for(const id of ['lat','lon','zone']) el(id).oninput=()=>{
-  el('place').textContent='Manual coordinates';cityChosen=true;el('city').value='';clearResults();details();checkClock();
-};
+el('occurrence').oninput=markPending;
+el('occurrence').addEventListener('invalid',()=>{
+  if(controlsOpen && overlayTray.matches)setControls(false);
+});
 for(const id of ['date','time']) el(id).oninput=checkClock;
 const customEvent=el('customEvent');
 el('eventType').onchange=()=>{
@@ -317,15 +332,18 @@ customEvent.oninput=()=>customEvent.setCustomValidity(
   customEvent.value && !customEvent.value.trim() ? 'Enter a custom event name.' : ''
 );
 el('form').oninput=markPending;
+el('form').addEventListener('invalid',()=>{
+  if(!controlsOpen)setControls(true);
+},true);
 el('form').onsubmit=e=>{
   e.preventDefault();
-  if(!cityChosen){el('error').textContent='Choose a location result, drop a pin, or enter coordinates manually.';return;}
+  if(!cityChosen){reportError('Choose a location result, drop a pin, or enter coordinates manually.');return;}
   const eventType=el('eventType').value;
   const eventName=eventType==='Custom'?customEvent.value.trim():eventType;
   try{
     showReport({eventType,eventName,date:el('date').value,time:el('time').value,zone:el('zone').value,lat:el('lat').valueAsNumber,lon:el('lon').valueAsNumber,place:el('place').textContent,occurrence:el('occurrence').value===''?undefined:Number(el('occurrence').value)});
-    el('error').textContent='';
-  }catch(e){el('error').textContent=e.message||String(e);}
+    reportError('');
+  }catch(e){reportError(e.message||String(e));}
 };
 async function downloadCard(format){
   const button=el(format), artist=selectedChart===1, captured=report, date=captured.input.date;
@@ -392,7 +410,7 @@ el('download').onclick=async()=>{
     }
     doc.save('Gibbous-'+captured.input.date+'.pdf');
     el('status').textContent=(withMap?'Four':'Three')+'-page PDF downloaded.';
-  }catch(e){el('error').textContent='PDF export failed: '+(e.message||e);}
+  }catch(e){reportError('PDF export failed: '+(e.message||e));}
   finally{button.disabled=false;}
 };
 el('eventType').onchange();

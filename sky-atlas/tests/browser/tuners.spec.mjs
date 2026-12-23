@@ -33,7 +33,13 @@ test('radio dials tune the displayed atlas and synchronize the event fields',asy
   await expect(day).toHaveAttribute('aria-valuetext','15');
   await expect(page.locator('#controlsTray')).toBeHidden();
   await page.getByRole('button',{name:'Open controls'}).click();
-  await page.locator('#date').fill('1988-01-31');
+  await expect(page.locator('#date')).toBeHidden();
+  await expect(page.locator('#time')).toBeHidden();
+  await page.getByRole('button',{name:'Close controls'}).click();
+  await month.press('Home');
+  await day.press('End');
+  await expect(page.locator('#date')).toHaveValue('1988-01-31');
+  await page.getByRole('button',{name:'Open controls'}).click();
   await page.getByRole('button',{name:'Generate report'}).click();
   await expect(month).toHaveAttribute('aria-valuetext','January');
   await page.getByRole('button',{name:'Close controls'}).click();

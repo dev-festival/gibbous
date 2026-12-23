@@ -41,7 +41,25 @@
   </section>
 <div class="workspace"><div id="map-background" aria-hidden="true"></div>
 <main><section class="intro" hidden><div><h1>Sky atlas</h1><p>Map the Sun and Moon for the month of your event in a three-page astronomical print.</p></div><div class="phase-strip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></section>
-<div class="studio"><section class="preview" aria-labelledby="reportTitle"><div class="preview-head"><div class="sr"><span id="kind">REFERENCE PREVIEW</span><h2 id="reportTitle">July 1987</h2></div><div class="atlas-tuners" id="atlasTuners" role="group" aria-label="Tune the atlas date and time"></div><div class="preview-actions"><button id="download" type="button" aria-label="Download PDF" title="Download PDF"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></svg></button><button id="openControls" class="controls-toggle" type="button" aria-controls="controlsTray" aria-expanded="false" aria-label="Open controls" title="Customize"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg></button></div></div>
+<div class="studio">
+<aside class="location-finder" aria-label="Location finder">
+  <div class="finder-instrument">
+    <div id="event-map"></div>
+    <div id="latitudeDial" class="coordinate-dial latitude-dial"></div>
+    <button class="finder-apply" type="submit" form="form" aria-label="Apply location" title="Apply location"><span class="finder-crosshair" aria-hidden="true"></span></button>
+    <div id="longitudeDial" class="coordinate-dial longitude-dial"></div>
+  </div>
+  <div class="location">
+    <label class="sr" for="city">Event location</label>
+    <div class="finder-search"><span aria-hidden="true"></span><input type="search" id="city" value="Lawrenceville" placeholder="Search places or addresses" spellcheck="false" autocomplete="off"></div>
+    <div id="matches" aria-live="polite"></div>
+    <div class="finder-readout" aria-live="polite"><strong id="place"></strong><span id="coords" class="sr"></span><span id="timezone"></span></div>
+  </div>
+  <input type="number" step="any" min="-90" max="90" id="lat" form="form" hidden><input type="number" step="any" min="-180" max="180" id="lon" form="form" hidden><select id="zone" form="form" hidden></select>
+  <label id="fold" hidden>Repeated local time<select id="occurrence" form="form"><option value="">Choose occurrence</option></select></label>
+  <p class="error" role="alert" id="locationError"></p>
+</aside>
+<section class="preview" aria-labelledby="reportTitle"><div class="preview-head"><div class="sr"><span id="kind">REFERENCE PREVIEW</span><h2 id="reportTitle">July 1987</h2></div><div class="atlas-tuners" id="atlasTuners" role="group" aria-label="Tune the atlas date and time"></div><div class="preview-actions"><button id="download" type="button" aria-label="Download PDF" title="Download PDF"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></svg></button><button id="openControls" class="controls-toggle" type="button" aria-controls="controlsTray" aria-expanded="false" aria-label="Open controls" title="Customize"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg></button></div></div>
 <div id="tuningStatus" class="tuning-status" role="status"></div><nav id="tabs" aria-label="Report pages"><button type="button" aria-current="page">Calendar</button><button type="button">Artist reference</button><button type="button">Source data</button><button type="button" id="mapTab">Map (back)</button><button type="button" id="printTab" disabled>3D print</button></nav>
 <div id="canvas"><div id="sheets"></div><div id="mapPreview" hidden><p id="mapStatus" role="status"></p><img id="mapImage" hidden alt="Location map as viewed from the back of the card"></div><section id="printPreview" hidden aria-label="Interactive 3D print preview">
 <div id="modelViewport"><p id="modelStatus" role="status">Preparing 3D print…</p><div id="modelCanvas"></div></div>
@@ -77,11 +95,8 @@
     <form id="form" autocomplete="off"><h3>Event details</h3>
 <label>Event type<select id="eventType"><option>Birth</option><option>Wedding</option><option>Anniversary</option><option>Custom</option></select></label>
 <label id="customEventField" hidden>Custom event name<input type="text" id="customEvent" maxlength="64" disabled></label>
-<div class="pair"><label>Event date<input type="date" id="date" min="1900-01-01" max="2100-12-31" required value="1987-07-14"></label><label>Local time<input type="time" id="time" required value="07:15"></label></div>
-<label for="city">Event location</label><div id="event-map"></div><input type="search" id="city" value="Lawrenceville" placeholder="Search places or addresses" spellcheck="false"><div id="matches"></div>
-<div class="location"><strong id="place"></strong><span id="coords"></span><span id="timezone"></span></div>
-<details id="manual"><summary>Edit coordinates &amp; time zone</summary><div class="pair"><label>Latitude<input type="number" step="any" min="-90" max="90" id="lat" required></label><label>Longitude<input type="number" step="any" min="-180" max="180" id="lon" required></label></div><label>Time zone<select id="zone" required></select></label></details>
-<label id="fold" hidden>Repeated local time<select id="occurrence"><option value="">Choose occurrence</option></select></label>
+<input type="hidden" id="date" value="1987-07-14"><input type="hidden" id="time" value="07:15">
+
 
 </form>
     <section id="designControls" class="tray-section" aria-label="Personalize your print"><h3>Personalize your print</h3><div class="product-options" aria-label="Personalize your print">

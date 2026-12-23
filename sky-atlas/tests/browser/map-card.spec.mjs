@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {tuneDateTime} from './date-time.mjs';
 import {mkdirSync,readFileSync} from 'node:fs';
 import {unzipSync,strFromU8} from 'fflate';
 
@@ -6,7 +7,7 @@ for(const tab of ['Calendar','Artist reference']){
   test(tab+' downloads an aligned three-part leap-day card',async({page})=>{
     await page.goto('/',{waitUntil:'domcontentloaded'});
     await page.getByRole('button',{name:'Open controls',exact:true}).click();
-    await page.locator('#date').fill('2004-02-29');
+    await tuneDateTime(page,'2004-02-29');
     await page.getByRole('button',{name:'Generate report'}).click();
     await expect(page.locator('#reportTitle')).toContainText('February 2004');
 

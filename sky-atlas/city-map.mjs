@@ -60,8 +60,7 @@ export function cityMap(eventHost, backgroundHost, onChoose) {
       eventPortal.into.disabled = zoom === maxZoom;
     }
     if (eventRect.width && backdropRect.width && backdropRect.height) {
-      // The map is in a floating tray; keep the backdrop centered on its
-      // geographic view even when the tray moves offscreen.
+      // Keep the backdrop centered on the location finder's geographic view.
       background.render(centerX - backdropRect.width * units / 2,
         centerY - backdropRect.height * units / 2,
         backdropRect.width * units, backdropRect.height * units, units, pin);
