@@ -108,7 +108,7 @@ export function createPrintViewer(host,lightAngle=315,lightElevation=25) {
     const width=host.clientWidth,height=host.clientHeight;
     if(!width || !height)return;
     const aspect=width/height;
-    const halfHeight=Math.max(238,(model?.width??194)/aspect)*.59;
+    const halfHeight=Math.max(model?.height??238,(model?.width??194)/aspect)*.59;
     camera.left=-halfHeight*aspect;
     camera.right=halfHeight*aspect;
     camera.top=halfHeight;

@@ -24,7 +24,7 @@ function meshXML(faces) {
   return '<mesh><vertices>'+vertices.join('')+'</vertices><triangles>'+triangles.join('')+'</triangles></mesh>';
 }
 
-export function packageCard(parts,width,height,palette=defaultPalette,filaments={}) {
+export function packageCard(parts,width,height,palette=defaultPalette,filaments={},title='Gibbous sky card') {
   const names=parts.length===2 ? ['Card body','Sky Atlas'] : ['Card body','Event location','Sky Atlas'];
   const colors=partColors(parts,palette);
   const keys=partKeys(parts);
@@ -36,12 +36,12 @@ export function packageCard(parts,width,height,palette=defaultPalette,filaments=
   });
   const objects=parts.map((faces,i)=>`<object id="${i+1}" type="model" name="${names[i]}" pid="5" pindex="${i}">${meshXML(faces)}</object>`);
   const model=`<model xmlns="${core}" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021" unit="millimeter" xml:lang="en-US">
-    <metadata name="Title">Gibbous sky card</metadata>
+    <metadata name="Title">${esc(title)}</metadata>
     <resources><basematerials id="5">${materialNames.map((name,i)=>`<base name="${esc(name)}" displaycolor="${colors[i]}FF"/>`).join('')}</basematerials>
-    ${objects.join('')}<object id="4" type="model" name="Gibbous sky card"><components>
+    ${objects.join('')}<object id="4" type="model" name="${esc(title)}"><components>
     ${parts.map((_,i)=>`<component objectid="${i+1}"/>`).join('')}</components></object></resources>
     <build><item objectid="4" transform="1 0 0 0 1 0 0 0 1 ${Math.max((256-width)/2,56)} ${(256-height)/2} 0"/></build></model>`;
-  const settings=`<config><object id="4"><metadata key="name" value="Gibbous sky card"/>
+  const settings=`<config><object id="4"><metadata key="name" value="${esc(title)}"/>
     ${names.map((name,i)=>`<part id="${i+1}" subtype="normal_part"><metadata key="name" value="${name}"/><metadata key="extruder" value="${i+1}"/></part>`).join('')}
     </object></config>`;
   const files={

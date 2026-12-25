@@ -3,17 +3,19 @@ import {projectLatitude} from './terrain-map.mjs';
 import {defaultTypography,printStroke,bodyTypeface} from './typography.mjs';
 
 // Draw in millimeters as seen from the back, mirrored once onto the build plate.
-export function mapArtwork(view, cardWidth, cardHeight, resolution, mirrored=true, typography=defaultTypography) {
+export function mapArtwork(view, cardWidth, cardHeight, resolution, mirrored=true, typography=defaultTypography, coupon) {
   const canvas=document.createElement('canvas');
-  canvas.width=cardWidth*resolution;
-  canvas.height=cardHeight*resolution;
+  canvas.width=(coupon?.width??cardWidth)*resolution;
+  canvas.height=(coupon?.height??cardHeight)*resolution;
   const ctx=canvas.getContext('2d');
   ctx.fillStyle='white';
   ctx.fillRect(0,0,canvas.width,canvas.height);
   ctx.setTransform(mirrored?-resolution:resolution,0,0,resolution,mirrored?canvas.width:0,0);
   const scale=Math.min((cardWidth-18)/view.width,(cardHeight-32)/view.height);
   const w=view.width*scale,h=view.height*scale;
-  ctx.translate((cardWidth-w)/2,(cardHeight-h)/2-4);
+  const px=(view.pin.x-view.x)*scale, py=(view.pin.y-view.y)*scale;
+  if(coupon)ctx.translate(coupon.width/2-px,coupon.height/2-py);
+  else ctx.translate((cardWidth-w)/2,(cardHeight-h)/2-4);
   ctx.lineJoin='round';
   ctx.lineCap='round';
   ctx.save();
@@ -59,13 +61,13 @@ export function mapArtwork(view, cardWidth, cardHeight, resolution, mirrored=tru
   }
   ctx.lineWidth=.55;
   ctx.setLineDash([2,1.6]);ctx.stroke();ctx.setLineDash([]);
-  const px=(view.pin.x-view.x)*scale, py=(view.pin.y-view.y)*scale;
   for(const [r,color] of [[3.6,'white'],[2.7,'black'],[1.25,'white']]) {
     ctx.beginPath();ctx.arc(px,py,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
   }
   ctx.restore();
   ctx.lineWidth=.85;
   ctx.strokeRect(0,0,w,h);
+  if(coupon)return canvas;
   ctx.fillStyle='black';ctx.textAlign='center';
   const family=bodyTypeface(typography).family;
   ctx.font='400 4.5px '+family+', sans-serif';

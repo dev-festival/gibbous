@@ -51,7 +51,7 @@ document.addEventListener('keydown',event=>{
 
 let report, selected=0, selectedChart=0, cityChosen=true, matchButtons=[];
 let generatedMap=true, mapSnapshot, mapRequest=0;
-let modelCache=new Map(), modelRequest=0, printViewer, displayedReport, displayedArtist, displayedTypography;
+let modelCache=new Map(), modelRequest=0, printViewer, displayedReport, displayedLayout, displayedTypography;
 let typography=defaultTypography;
 const tuners=createAtlasTuners(el('atlasTuners'),applyTuning);
 const latitudeDial=createCoordinateDial(el('latitudeDial'),true,(lat,commit)=>setCity({city:'',label:'Manual coordinates',lat,lng:longitudeDial.value},true,commit));
@@ -103,31 +103,34 @@ for(const id of ['fontWeight','titleSize','subtitleSize']){
 }
 el('fontFamily').onchange=updateTypography;
 el('titleAlign').onchange=updateTypography;
-function modelFor(artist,svg){
+function printLayout(){
+  return selected===4 && el('modelLayout').value==='coupon'?'coupon':selectedChart===1;
+}
+function modelFor(layout,svg){
   const cache=modelCache, settings=typography;
-  if(cache.has(artist))return cache.get(artist).promise;
+  if(cache.has(layout))return cache.get(layout).promise;
   const entry={ready:false};
   entry.promise=Promise.all([mapSnapshot,import('./card.mjs')]).then(async([view,{cardModel}])=>{
-    const model=await cardModel(svg,artist,view,settings);
+    const model=await cardModel(svg,layout,view,settings);
     entry.ready=true;
     return {model,view};
   });
-  cache.set(artist,entry);
-  entry.promise.catch(()=>{if(cache.get(artist)===entry)cache.delete(artist);});
+  cache.set(layout,entry);
+  entry.promise.catch(()=>{if(cache.get(layout)===entry)cache.delete(layout);});
   return entry.promise;
 }
 async function refreshModel(request){
-  const captured=report, artist=selectedChart===1, settings=typography;
+  const captured=report, layout=printLayout(), settings=typography;
   const svg=el('sheets').children[selectedChart].cloneNode(true);
   try{
     const [{model,view},{createPrintViewer}]=await Promise.all([
-      modelFor(artist,svg),import('./print-viewer.mjs')
+      modelFor(layout,svg),import('./print-viewer.mjs')
     ]);
     if(request!==modelRequest || selected!==4)return;
     printViewer??=createPrintViewer(el('modelCanvas'),el('modelLightAngle').valueAsNumber,el('modelLightElevation').valueAsNumber);
     printViewer.setModel(model,palette(),filamentPicker.selections());
     displayedReport=captured;
-    displayedArtist=artist;
+    displayedLayout=layout;
     displayedTypography=settings;
     el('modelDimensions').textContent=model.width+' × '+model.height+' × 2.6 mm'+(view && view.features===null?' · Offline map':'');
     el('modelStatus').textContent='';
@@ -136,14 +139,14 @@ async function refreshModel(request){
   }
 }
 function queueModel(){
-  const request=++modelRequest, artist=selectedChart===1;
-  const sameLayout=displayedReport===report && displayedArtist===artist;
+  const request=++modelRequest, layout=printLayout();
+  const sameLayout=displayedReport===report && displayedLayout===layout;
   if(sameLayout && displayedTypography===typography){
     el('modelStatus').textContent='';
     return;
   }
   el('modelStatus').classList.toggle('model-updating',sameLayout);
-  el('modelStatus').textContent=modelCache.get(artist)?.ready?'':sameLayout?'Updating typography…':'Preparing 3D print…';
+  el('modelStatus').textContent=modelCache.get(layout)?.ready?'':sameLayout?'Updating typography…':'Preparing 3D print…';
   refreshModel(request);
 }
 for(const [id,view] of [['modelFront','front'],['modelBack','back'],['modelReset','reset']])
@@ -157,7 +160,9 @@ function updateLighting(){
 el('modelLightAngle').oninput=updateLighting;
 el('modelLightElevation').oninput=updateLighting;
 el('modelLayout').onchange=()=>{
-  selectedChart=Number(el('modelLayout').value);
+  if(el('modelLayout').value!=='coupon')selectedChart=Number(el('modelLayout').value);
+  updatePrintButtons();
+  el('print-status').textContent='';
   queueModel();
 };
 function mapCanvas(view,artist,settings=typography){
@@ -180,7 +185,11 @@ async function refreshMap(){
 function selectPage(n){
   if(selected===4 && n!==4)++modelRequest;
   selected=n;
-  if(n<2)selectedChart=n;
+  if(n<2){
+    selectedChart=n;
+    el('modelLayout').value=String(n);
+  }
+  updatePrintButtons();
   el('print-card').hidden=n===2;
   el('print-status').textContent='';
   el('mapPreview').hidden=n!==3;
@@ -192,7 +201,6 @@ function selectPage(n){
   el('pageLabel').textContent=n===4?'3D print preview':n===3?'Location map · card back':pageNames[n];
   if(n===3)refreshMap();
   if(n===4){
-    el('modelLayout').value=String(selectedChart);
     queueModel();
   }
 }
@@ -204,11 +212,16 @@ function updateMapOption(){
   el('mapTab').hidden=!mapEnabled();
   filamentPicker.setMapEnabled(mapEnabled());
   el('pageCount').textContent='US Letter · '+(mapEnabled()?4:3)+' pages';
-  el('3mf').textContent=mapEnabled()?'Download map card 3MF':'Download card 3MF';
+  updatePrintButtons();
+  if(!mapEnabled() && selected===3)selectPage(selectedChart);
+}
+function updatePrintButtons(){
+  const coupon=printLayout()==='coupon';
+  el('3mf').textContent=coupon?'Download coupon 3MF':mapEnabled()?'Download map card 3MF':'Download card 3MF';
+  el('stl').textContent=coupon?'Download coupon STL':'Download card STL';
   el('cardInstructions').textContent=mapEnabled()
     ? '3MF · Assign filaments to Card body, Event location and Sky Atlas in Bambu Studio. Print map-side down at 0.20 mm. STL · Front only, change filament at layer 11.'
     : '3MF · Assign filaments to Card body and Sky Atlas. STL · Change filament at layer 11.';
-  if(!mapEnabled() && selected===3)selectPage(selectedChart);
 }
 el('includeMap').onchange=markPending;
 for(const id of ['title','subtitle','eventDetail'])el(id).oninput=markPending;
@@ -352,33 +365,34 @@ el('form').onsubmit=e=>{
   }catch(e){reportError(e.message||String(e));}
 };
 async function downloadCard(format){
-  const button=el(format), artist=selectedChart===1, captured=report, date=captured.input.date;
+  const button=el(format), layout=printLayout(), date=report.input.date;
+  const coupon=layout==='coupon', name=coupon?'Coupon':'Card';
   const svg=el('sheets').children[selectedChart].cloneNode(true);
   const colors=palette(), selections=filamentPicker.selections(), settings=typography;
   button.disabled=true;
-  el('print-status').textContent='Preparing card…';
+  el('print-status').textContent='Preparing '+name.toLowerCase()+'…';
   try {
     let blob, view;
     if(format==='3mf'){
       const [result,{packageCard}]=await Promise.all([
-        modelFor(artist,svg),import('./three-mf.mjs')
+        modelFor(layout,svg),import('./three-mf.mjs')
       ]);
       const {parts,width,height}=result.model;
       view=result.view;
-      blob=packageCard(parts,width,height,colors,selections);
+      blob=packageCard(parts,width,height,colors,selections,coupon?'Gibbous print coupon':undefined);
     }else{
       const {cardSTL}=await import('./card.mjs');
-      blob=await cardSTL(svg,artist,settings);
+      blob=await cardSTL(svg,layout,settings);
     }
     const url=URL.createObjectURL(blob);
     const a=document.createElement('a');
     a.href=url;
-    a.download='Gibbous-'+date+'-'+(artist?'Artist-Reference':'Calendar')+'.'+format;
+    a.download='Gibbous-'+date+'-'+(coupon?'Coupon':layout?'Artist-Reference':'Calendar')+'.'+format;
     a.click();
     setTimeout(()=>URL.revokeObjectURL(url),60000);
-    el('print-status').textContent=view && !view.features ? 'Card downloaded with the offline coastline map.' : 'Card downloaded.';
+    el('print-status').textContent=name+(view && !view.features ? ' downloaded with the offline coastline map.' : ' downloaded.');
   } catch(e) {
-    el('print-status').textContent='Card export failed. '+e.message;
+    el('print-status').textContent=name+' export failed. '+e.message;
   } finally { button.disabled=false; }
 }
 for(const format of ['stl','3mf']) el(format).onclick=()=>downloadCard(format);

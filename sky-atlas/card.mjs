@@ -2,6 +2,7 @@ import {contours} from 'd3-contour';
 import earcut from 'earcut';
 import {defaultTypography,printStroke,displayTypeface,bodyTypeface} from './typography.mjs';
 import {embeddedFontCSS,loadTypography} from './font-rendering.mjs';
+import {line,phaseSymbol,styles,txt} from './geometry.mjs';
 
 const base = 2, top = 2.6, pixelsPerMM = 8;
 
@@ -52,12 +53,52 @@ function fitLegendTypography(svg,body,typography) {
   fit(legend.querySelectorAll(':scope > text:not([fill]):not(:first-child)'),14);
 }
 
+// Keep the card's drawing scale and fitted lettering, shortening long samples
+// only after the full title has been measured.
+function couponArtwork(svg,display,typography) {
+  const heading=svg.querySelector('[data-layer="heading"]');
+  const title=heading.querySelector('[data-title]');
+  let subtitle=heading.querySelector('[data-subtitle]');
+  const ctx=document.createElement('canvas').getContext('2d');
+  function place(label,y,tracking){
+    const size=label.style.getPropertyValue('--print-size');
+    ctx.font='400 '+size+' '+display.family;
+    const fits=text=>ctx.measureText(text).width+tracking*text.length<=220;
+    let text=label.textContent;
+    if(!fits(text) && label===title && !label.hasAttribute('data-custom-title'))text=text.split('/')[0].trim();
+    const letters=Array.from(text);
+    while(letters.length>1 && !fits(letters.join('')))letters.pop();
+    label.textContent=letters.join('').trimEnd();
+    label.setAttribute('x',128);
+    label.setAttribute('y',y);
+    label.setAttribute('text-anchor','middle');
+  }
+  heading.replaceChildren(title);
+  place(title,46,display.script||title.hasAttribute('data-custom-title')?0:2);
+  if(!subtitle){
+    heading.insertAdjacentHTML('beforeend',txt(0,0,'Moonrise / sunset',15,'data-subtitle="true"'));
+    subtitle=heading.lastElementChild;
+    subtitle.style.setProperty('--print-size',Math.min(24,15*typography.subtitleSize/100)+'px');
+  }
+  heading.append(subtitle);
+  place(subtitle,73,display.script?0:.2);
+  const traces=Object.entries(styles).map(([key,stroke],i)=>{
+    const x=16+Math.floor(i/3)*85, y=97+i%3*16;
+    return `<path data-trace="${key}" d="M ${x} ${y} q 34 -10 68 0" fill="none" stroke="black" ${stroke}/>`;
+  }).join('');
+  svg.replaceChildren(heading);
+  svg.insertAdjacentHTML('beforeend',line(12,84,244,84)+line(50,90,50,139)+traces+
+    phaseSymbol(207,105,5.4,35,90)+phaseSymbol(230,105,5.4,75,270)+
+    line(201,127,213,127)+line(207,121,207,133)+txt(230,132,'12',15,'text-anchor="middle"'));
+}
+
 // Canvas coordinates have their origin at the upper left. The STL is face up
 // and reads from the same side as the screen preview.
-async function artwork(svg, artist, typography=defaultTypography) {
-  const width = artist ? 150 : 194, height = 238;
+async function artwork(svg, layout, typography=defaultTypography) {
+  const coupon=layout==='coupon', artist=layout===true;
+  const width = coupon ? 76 : artist ? 150 : 194, height = coupon ? 44 : 238;
   svg.removeAttribute('hidden');
-  svg.setAttribute('viewBox', artist ? '125 36 510 797' : '53 38 654 804');
+  svg.setAttribute('viewBox', coupon ? '0 0 256 148' : artist ? '125 36 510 797' : '53 38 654 804');
   svg.setAttribute('width', width * pixelsPerMM);
   svg.setAttribute('height', height * pixelsPerMM);
   svg.querySelector('rect').remove();
@@ -68,7 +109,7 @@ async function artwork(svg, artist, typography=defaultTypography) {
   const style = document.createElementNS(svg.namespaceURI, 'style');
   style.textContent = `
     ${fonts}
-    line, path[stroke], circle { stroke: black !important; stroke-width: 1.7 !important; }
+    line, :where(path[stroke]), circle { stroke: black !important; stroke-width: 1.7 !important; }
     [data-trace="moonrise"] { stroke-width: 3 !important; }
     /* One drawing unit is about 0.295 mm on either card. Match the
        twilight key and traces with 2.35 mm runs and a 0.77 mm width. */
@@ -97,6 +138,7 @@ async function artwork(svg, artist, typography=defaultTypography) {
     }
     label.style.setProperty('--print-size', printSize+'px');
   }
+  if(coupon)couponArtwork(svg,display,typography);
   svg.prepend(style);
   const canvas = document.createElement('canvas');
   canvas.width = width * pixelsPerMM;
@@ -196,8 +238,8 @@ function surfaceMeshes({width,height,polys},low,high,split) {
   return raised.concat(fieldSurface);
 }
 
-export async function cardSTL(svg, artist, typography=defaultTypography) {
-  const faces=surfaceMeshes(await artwork(svg,artist,typography),base,top,false);
+export async function cardSTL(svg, layout, typography=defaultTypography) {
+  const faces=surfaceMeshes(await artwork(svg,layout,typography),base,top,false);
   const bytes = new ArrayBuffer(84+50*faces.length), out=new DataView(bytes);
   out.setUint32(80,faces.length,true);
   faces.forEach(([a,b,c],i)=>{
@@ -212,16 +254,19 @@ export async function cardSTL(svg, artist, typography=defaultTypography) {
   return new Blob([bytes],{type:'model/stl'});
 }
 
-export async function cardModel(svg,artist,view,typography=defaultTypography) {
+export async function cardModel(svg,layout,view,typography=defaultTypography) {
   const {mapArtwork}=await import('./print-map.mjs');
-  const front=await artwork(svg,artist,typography);
+  const front=await artwork(svg,layout,typography);
   const {width,height}=front;
   const chart=surfaceMeshes(front,base,top,true).raised;
   if (!view) {
     const plate=surfaceMeshes({width,height,polys:[]},base,top,false);
     return {parts:[plate,chart],width,height};
   }
-  const mapPolys=canvasContours(mapArtwork(view,width,height,pixelsPerMM,true,typography));
+  const map=layout==='coupon'
+    ? mapArtwork(view,194,238,pixelsPerMM,true,typography,{width,height})
+    : mapArtwork(view,width,height,pixelsPerMM,true,typography);
+  const mapPolys=canvasContours(map);
   const {raised:inlay,fieldSurface}=surfaceMeshes({width,height,polys:mapPolys},0,.4,true);
   // The inlay's ceiling and side walls bound the matching pocket in the body.
   const body=fieldSurface.map(face=>face.reverse());
@@ -238,9 +283,9 @@ export async function cardModel(svg,artist,view,typography=defaultTypography) {
   return {parts:[body,inlay,chart],width,height};
 }
 
-export async function card3MF(svg,artist,view,palette,typography=defaultTypography) {
+export async function card3MF(svg,layout,view,palette,typography=defaultTypography) {
   const [{parts,width,height},{packageCard}]=await Promise.all([
-    cardModel(svg,artist,view,typography),import('./three-mf.mjs')
+    cardModel(svg,layout,view,typography),import('./three-mf.mjs')
   ]);
-  return packageCard(parts,width,height,palette);
+  return packageCard(parts,width,height,palette,{},layout==='coupon'?'Gibbous print coupon':undefined);
 }
