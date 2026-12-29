@@ -30,6 +30,33 @@ export function createFilamentPicker(onChange) {
       {hex:validColor(existing?.hex)?existing.hex:el(part+'Color').value.toUpperCase()}];
   }));
   let activePart, mode='bambu', editingId;
+  let stock=[], stockMessage='', stockRequest;
+  async function loadStock(){
+    stockRequest?.abort();
+    const controller=new AbortController();
+    stockRequest=controller;
+    stock=[];
+    stockMessage='Loading Filament Hub…';
+    renderLibrary();
+    const timeout=setTimeout(()=>controller.abort(),5000);
+    try{
+      const response=await fetch('http://127.0.0.1:4789/api/v1/spools?available=1',{
+        signal:controller.signal,cache:'no-store',credentials:'omit'
+      });
+      if(!response.ok)throw new Error('Inventory unavailable');
+      const data=await response.json();
+      if(stockRequest!==controller)return;
+      stock=data.spools.filter(validFilament).map(({id,name,brand,material,hex,finish,finishIntensity,sku,remaining,totalRemaining,rollCount,location})=>
+        ({id,name,brand,material,hex,finish,finishIntensity,sku,remaining:totalRemaining??remaining,rollCount,location,source:'hub'}));
+      stockMessage='Add a spool with filament remaining in Filament Hub.';
+    }catch{
+      if(stockRequest!==controller)return;
+      stockMessage='Start Filament Hub and allow this site in Integrations, then select this tab again.';
+    }finally{
+      clearTimeout(timeout);
+    }
+    if(mode==='hub')renderLibrary();
+  }
 
   function persist(){
     try{localStorage.setItem(storeKey,JSON.stringify({saved,assigned}));}
@@ -70,10 +97,10 @@ export function createFilamentPicker(onChange) {
   }
   function renderLibrary(){
     const term=search.value.trim().toLowerCase();
-    const source=mode==='saved'?saved:catalog;
+    const source=mode==='hub'?stock:mode==='saved'?saved:catalog;
     const matches=source.filter(filament=>{
-      const haystack=[filament.name,filament.material,filament.brand,filament.sku,filament.hex,finishLabel(filament)].join(' ').toLowerCase();
-      return (mode==='saved'||!material.value||filament.material===material.value)
+      const haystack=[filament.name,filament.material,filament.brand,filament.sku,filament.hex,filament.location,finishLabel(filament)].join(' ').toLowerCase();
+      return (mode!=='bambu'||!material.value||filament.material===material.value)
         && term.split(/\s+/).every(word=>haystack.includes(word));
     });
     el('filamentCount').textContent=matches.length+' '+(matches.length===1?'filament':'filaments');
@@ -81,7 +108,7 @@ export function createFilamentPicker(onChange) {
     if(!matches.length){
       const empty=document.createElement('p');
       empty.className='filament-empty';
-      empty.textContent=mode==='saved'&&!saved.length?'Save a Bambu color or add a custom filament to build your library.':'No matching filaments.';
+      empty.textContent=mode==='hub'&&!stock.length?stockMessage:mode==='saved'&&!saved.length?'Save a Bambu color or add a custom filament to build your library.':'No matching filaments.';
       results.append(empty);
       return;
     }
@@ -101,9 +128,11 @@ export function createFilamentPicker(onChange) {
       const name=document.createElement('strong');
       name.textContent=filament.name;
       const detail=document.createElement('small');
-      detail.textContent=(mode==='saved'?filament.brand+' · ':'')+filament.material+' · '+finishLabel(filament);
+      detail.textContent=(mode!=='bambu'?filament.brand+' · ':'')+filament.material+' · '+finishLabel(filament);
       const code=document.createElement('code');
       code.textContent=filament.sku?filament.sku+' · '+filament.hex:filament.hex;
+      if(mode==='hub')code.textContent=filament.remaining+' g · '+(filament.rollCount>1?filament.rollCount+' rolls · ':'')+
+        (filament.location?filament.location+' · ':'')+filament.hex;
       text.append(name,detail,code);
       button.append(chip,text);
       button.onclick=()=>use(filament);
@@ -149,7 +178,8 @@ export function createFilamentPicker(onChange) {
     el('customFilamentForm').hidden=mode!=='custom';
     el('filamentMaterialFilter').hidden=mode!=='bambu';
     el('filamentSaveChoice').hidden=mode!=='bambu';
-    if(mode!=='custom')renderLibrary();
+    if(mode==='hub')loadStock();
+    else if(mode!=='custom')renderLibrary();
   }
   function open(part){
     activePart=part;
@@ -165,7 +195,7 @@ export function createFilamentPicker(onChange) {
     el('customFilamentFinish').value=filamentFinish(assigned[part]);
     const selected=assigned[part];
     if(selected.source==='bambu')material.value=selected.material;
-    setMode(selected.source==='custom'?'saved':'bambu');
+    setMode(selected.source==='hub'?'hub':selected.source==='custom'?'saved':'bambu');
     dialog.showModal();
   }
   for(const [value,finish] of Object.entries(filamentFinishes))

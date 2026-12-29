@@ -1,25 +1,18 @@
 import {chartGeometry,eventDetail,fitText,txt,line,mono,center,bold,ink,slate,esc} from './geometry.mjs';
-import {eventKeys,local,referenceInput} from './astronomy.mjs';
+import {eventKeys,referenceInput} from './astronomy.mjs';
 import {displayTypeface,bodyTypeface} from './typography.mjs';
-export const pageNames=['Calendar and legend','Tattoo artist reference','Source data and verification'];
+import {calendarArtwork,fitCalendar} from './calendar.mjs';
+export const pageNames=['Calendar and legend','Artist reference','Source data and verification'];
 const pad=n=>String(n).padStart(2,'0');
 function footer(i,total){
-  const name=[pageNames[0],'Tattoo artist reference  /  reduced day labels and phase symbols','Calculation notes and verification'][i];
+  const name=[pageNames[0],pageNames[1]+'  /  reduced day labels and phase symbols','Calculation notes and verification'][i];
   return line(67,863,675,863,'style="stroke:#c7ced3;stroke-width:.7"')+txt(67,886,name,9.5,`fill="${slate}"`)+txt(675,886,pad(i+1)+' / '+pad(total),9,mono+' text-anchor="end"');
 }
-function calendar(r,sparse,typography) {
-  const chart=chartGeometry(r,{sparse,typography});
-  const display=displayTypeface(typography), body=bodyTypeface(typography);
-  const mono='font-family="'+body.family+'"';
-  let s=`<g transform="translate(${sparse?145:72} 60)">${Object.values(chart.layers).join('')}</g>`;
-  s+=fitText(sparse?145:72,sparse?810:790,eventDetail(r.input),11,466,bold+' data-event-detail="true" font-family="'+display.family+'"',display);
-  if(!sparse){
-    const b=r.birth;
-    s+=`<g transform="translate(552 203)">${chart.legend}</g>`;
-    s+=txt(72,810,local(b.ms,r.input.zone).format('DD MMM  ·  HH:mm z').toUpperCase(),11,mono);
-    s+=txt(72,832,b.name+'  /  Sun '+(b.sun.alt>=0?'above':'below')+' horizon  /  Moon '+(b.moon.alt>=0?'above':'below')+' horizon',10.5);
-  }
-  return s;
+function artistReference(r,typography) {
+  const chart=chartGeometry(r,{sparse:true,typography});
+  const display=displayTypeface(typography);
+  return `<g transform="translate(145 60)">${Object.values(chart.layers).join('')}</g>`+
+    fitText(145,810,eventDetail(r.input),11,466,bold+' data-event-detail="true" font-family="'+display.family+'"',display);
 }
 const deg=n=>(n>=0?'+':'')+n.toFixed(1)+'°';
 function sourcePage(r,typography) {
@@ -67,6 +60,11 @@ function sourcePage(r,typography) {
   return s;
 }
 export function pages(r,{withMap=false,typography}={}){
-  return pageNames.map((name,i)=>`<svg xmlns="http://www.w3.org/2000/svg" width="742" height="960" viewBox="0 0 742 960" role="img" aria-label="${esc(name)}" fill="${ink}" font-family="${i===2?'sans-serif':bodyTypeface(typography).family}"><rect width="742" height="960" fill="white"/>${i===2?sourcePage(r,typography):calendar(r,i===1,typography)}${footer(i,withMap?4:3)}</svg>`);
+  const content=[calendarArtwork(r,typography),artistReference(r,typography),sourcePage(r,typography)];
+  return pageNames.map((name,i)=>`<svg xmlns="http://www.w3.org/2000/svg" width="742" height="960" viewBox="0 0 742 960" role="img" aria-label="${esc(name)}" fill="${ink}" font-family="${i===2?'sans-serif':bodyTypeface(typography).family}"><rect width="742" height="960" fill="white"/>${content[i]}${footer(i,withMap?4:3)}</svg>`);
+}
+export function renderPages(holder,report,options){
+  holder.innerHTML=pages(report,options).join('');
+  fitCalendar(holder.firstElementChild,report,options.typography);
 }
 

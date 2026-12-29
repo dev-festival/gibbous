@@ -75,6 +75,9 @@ export function mapArtwork(view, cardWidth, cardHeight, resolution, mirrored=tru
   const coordinates=view.lat.toFixed(4)+'°  /  '+view.lon.toFixed(4)+'°';
   ctx.strokeText(coordinates,w/2,h+6);
   ctx.fillText(coordinates,w/2,h+6);
+  // Only the physical inlay uses mirrored artwork. Keep the provider credits
+  // on the upright map preview and PDF.
+  if(mirrored && view.features!==null)return canvas;
   ctx.font='400 3.8px '+family+', sans-serif';
   const attribution=view.features===null ? 'Natural Earth' : '© MapTiler   © OpenStreetMap contributors';
   ctx.strokeText(attribution,w/2,h+11,cardWidth-10);

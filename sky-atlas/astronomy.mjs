@@ -53,6 +53,12 @@ function annual(year, offset) {
   }
   return samples;
 }
+// Match the seasonal event's date in the same fixed clock as the noon curve.
+export function seasonalDates(year, standard) {
+  const {mar_equinox,jun_solstice,sep_equinox,dec_solstice}=A.Seasons(year);
+  return [mar_equinox,jun_solstice,sep_equinox,dec_solstice].map(event=>
+    new Date(+event.date+standard*60000).toISOString().slice(0,10));
+}
 export function calculate(input) {
   const {date,time,zone,lat,lon,occurrence}=input;
   const year=Number(date.slice(0,4));

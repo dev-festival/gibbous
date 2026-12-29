@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {calculate,referenceInput,possibleInstants,local} from '../astronomy.mjs';
-import {chartGeometry} from '../geometry.mjs';
+import {calculate,referenceInput,possibleInstants,local,seasonalDates} from '../astronomy.mjs';
+import {chartGeometry,solarPlot} from '../geometry.mjs';
 import {pages} from '../pages.mjs';
 import {lunarWordmarkPath, wordmarkPhases} from '../wordmark.mjs';
 import {lunarFaviconSvg, lunarFaviconUrl} from '../favicon.mjs';
@@ -56,6 +56,16 @@ test('Lawrenceville report matches the named acceptance values',()=>{
   for(const k of ['traces','markers','analemma','heading'])assert.equal(a[k],c[k]);
   assert.notEqual(a.phaseSymbols,c.phaseSymbols);
   assert.equal(pages(r).length,3);
+});
+test('seasonal markers follow the fixed standard clock and preserve the selected noon cross',()=>{
+  const r=calculate({...referenceInput,date:'2024-03-19'});
+  const dates=seasonalDates(r.year,r.standard);
+  assert.deepEqual(dates,['2024-03-19','2024-06-20','2024-09-22','2024-12-21']);
+  assert.equal(seasonalDates(r.year,600)[0],'2024-03-20');
+  const plot=solarPlot(r,dates);
+  assert.equal(plot.match(/data-season=/g).length,4);
+  assert.match(plot,/data-season="2024-03-19"/);
+  assert.match(plot,/data-marker="fixed-noon"/);
 });
 test('Sydney leap February uses southern standard time for the analemma',()=>{
   const r=calculate({...referenceInput,date:'2024-02-29',time:'00:10',lat:-33.8688,lon:151.2093,zone:'Australia/Sydney'});

@@ -25,12 +25,12 @@ function fitTextSize(value,size,width,face) {
 export function fitText(x,y,value,size,width,style='',face) {
   return txt(x,y,value,fitTextSize(value,size,width,face),style);
 }
-function subtitleLines(value) {
+export function subtitleLines(value,limit=30,rows=4) {
   const lines=[];
   while(value.length){
-    const split=value.length>30 ? value.lastIndexOf(' ',30) : value.length;
-    const minimum=Math.max(1,value.length-(3-lines.length)*30);
-    const end=split>=minimum?split:Math.min(30,value.length);
+    const split=value.length>limit ? value.lastIndexOf(' ',limit) : value.length;
+    const minimum=Math.max(1,value.length-(rows-1-lines.length)*limit);
+    const end=split>=minimum?split:Math.min(limit,value.length);
     lines.push(value.slice(0,end));
     value=value.slice(end).trimStart();
   }
@@ -103,50 +103,80 @@ export function phaseSymbol(x,y,r,lit,angle) {
   }
   return circ(x,y,r,ink)+`<path d="M ${pts.join(' L ')} Z" fill="white"/>`+circ(x,y,r,'none');
 }
-export function chartLegend(birthDay,shortMonth,isBirth=true) {
+export function chartLegend(birthDay,shortMonth,isBirth=true,print=false) {
   const entries=[['Moonrise',line(0,0,30,0,styles.moonrise)],['Moonset',line(0,0,30,0,styles.moonset)],['Sunrise / sunset',line(0,0,30,0,styles.rise)],['Civil dawn / dusk',line(0,0,30,0,styles.dawn)],[isBirth?'Birth moment':'Event moment',cross(14,0,5)],['New moon',circ(14,0,4.5,ink)],['Lunar phase',phaseSymbol(5,0,4,0,0)+phaseSymbol(16,0,4,50,90)+phaseSymbol(27,0,4,100,180)]];
-  return group('legend',txt(0,0,'CHART KEY',14,bold)+entries.map(([name,icon],i)=>`<g transform="translate(0 ${32+i*38.5})">${icon}${txt(41,3,name,10.5)}</g>`).join('')+txt(0,314,'SOLAR ANALEMMA',10,bold)+['Horizontal · equation of time','Vertical · solar declination',`Cross · ${shortMonth} ${birthDay} noon sample`].map((s,i)=>txt(0,336+i*17,s,9.5,`fill="${slate}"`)).join(''));
+  const key=txt(0,0,'CHART KEY',14,bold)+entries.map(([name,icon],i)=>{
+    const y=print?35+i*33:32+i*38.5;
+    return `<g transform="translate(0 ${y})">${icon}${txt(print?45:41,print?5:3,name,10.5)}</g>`;
+  }).join('');
+  if(print)return group('legend',key);
+  return group('legend',key+txt(0,314,'SOLAR ANALEMMA',10,bold)+['Horizontal · equation of time','Vertical · solar declination',`Cross · ${shortMonth} ${birthDay} noon sample`].map((s,i)=>txt(0,336+i*17,s,9.5,`fill="${slate}"`)).join(''));
 }
-// Local chart coordinates, independent of sheet dimensions, translation and footer.
-export function chartGeometry(r,{sparse=false,typography=defaultTypography}={}) {
-  const {days,birth,phases,input}=r, last=days.length;
-  const display=displayTypeface(typography), body=bodyTypeface(typography);
+export function chartPlot(r,{sparse=false,typography=defaultTypography,print=false}={}) {
+  const {days,birth,phases}=r, last=days.length;
+  const body=bodyTypeface(typography);
   const mono='font-family="'+body.family+'"';
-  const displayStyle='font-family="'+display.family+'"';
-  const x=h=>62+h*275/24, y=d=>140+(d-1)*549/(last-1);
+  const left=print?82:62, top=print?160:140, height=print?506:549;
+  const x=h=>left+h*275/24, y=d=>top+(d-1)*height/(last-1);
   const newMoons=phases.filter(p=>p.quarter===0);
   const special=new Set([1,7,14,21,last,birth.day,...newMoons.map(p=>p.day)]);
   let axes='',labels='',icons='',markers='',traces='';
   for(const h of [0,6,12,18,24]){
-    axes+=line(x(h),135,x(h),695,`style="stroke:${h%24?grid:slate};stroke-width:.7"`);
-    labels+=txt(x(h),125,pad(h),9,mono+' '+center);
+    axes+=line(x(h),top-5,x(h),top+height+6,`style="stroke:${h%24?grid:slate};stroke-width:.7"`);
+    labels+=txt(x(h),top-(print?12:15),pad(h),9,mono+' '+center);
   }
   for(const row of days){
     const d=row.day, yy=y(d), isNew=newMoons.some(p=>p.day===d);
-    axes+=line(59,yy,65,yy,`style="stroke:${slate};stroke-width:.6"`);
-    if(special.has(d)) axes+=line(62,yy,337,yy,`style="stroke:${grid};stroke-width:.7"`);
-    if(!sparse||special.has(d)) labels+=txt(50,yy+3,pad(d),8.5,mono+' text-anchor="end"');
+    axes+=line(left-3,yy,left+3,yy,`style="stroke:${slate};stroke-width:.6"`);
+    if(special.has(d)) axes+=line(left,yy,x(24),yy,`style="stroke:${grid};stroke-width:.7"`);
+    if(!sparse||special.has(d)) labels+=txt(left-12,yy+3,pad(d),8.5,mono+' text-anchor="end"');
     const phase=isNew?{lit:0,angle:0}:birth.day===d?birth:row.noon;
     if(phase&&(!sparse||special.has(d)||[4,10,17,25,28].includes(d))){
-      icons+=phaseSymbol(18,yy,5.4,phase.lit,phase.angle);
-      if(isNew&&birth.day===d) icons+=phaseSymbol(33,yy,4,birth.lit,birth.angle);
+      const pair=isNew&&birth.day===d;
+      icons+=phaseSymbol(left-(print&&pair?54:44),yy,5.4,phase.lit,phase.angle);
+      if(pair) icons+=phaseSymbol(left-(print?40:29),yy,4,birth.lit,birth.angle);
     }
   }
   for(const key of Object.keys(styles))traces+=eventTrace(days,key,x,y);
   const bx=x(birth.hour), by=y(birth.day);
   markers+=`<g data-marker="birth">${cross(bx,by,6)}</g>`;
-  labels+=txt(346,by+(newMoons.some(p=>p.day===birth.day)?-4:2),birth.time,8.5,mono);
+  const sharedDay=newMoons.some(p=>p.day===birth.day);
+  const timeX=x(24)+9, baseline=print?5:2;
+  labels+=txt(timeX,by+(sharedDay?-4:baseline),birth.time,8.5,mono+' data-time="birth"');
   for(const p of newMoons){
     markers+=`<g data-marker="new-moon">${circ(x(p.hour),y(p.day),4.4,ink)}</g>`;
-    labels+=txt(346,y(p.day)+(p.day===birth.day?8:2),p.time,8.5,mono);
+    labels+=txt(timeX,y(p.day)+(p.day===birth.day?(print?14:8):baseline),p.time,8.5,mono+' data-time="new-moon"');
   }
-  // Fixed scales retain physical orientation and proportions across years.
-  const ax=p=>413+p.eot*2.55, ay=p=>414-p.dec*11.03;
-  const sample=r.annual.find(p=>p.date===input.date);
-  const analemma=`<path data-trace="analemma" d="M ${r.annual.map(p=>point(ax(p),ay(p))).join(' L ')} Z" fill="none" stroke="${ink}" stroke-width="1.45"/><g data-marker="fixed-noon">${cross(ax(sample),ay(sample),4.5)}</g>`;
+  const headingY=print?132:108;
+  labels+=txt(print?42:18,headingY,'PHASE',10,center+' '+bold)+txt(print?x(12):200,headingY,'LOCAL TIME  /  '+r.abbrs,10,center+' '+bold+' data-local-time="true"');
+  if(!print)labels+=txt(415,108,'ANALEMMA',10,center+' '+bold)+txt(415,713,noonLabel(r),7.8,center+' '+mono);
+  return {axes:group('axes',axes),traces:group('traces',traces),phaseSymbols:group('phase-symbols',icons),labels:group('labels',labels),markers:group('markers',markers)};
+}
+export function solarPlot(r,seasonDates=[]) {
+  const print=seasonDates.length>0;
+  const ax=p=>print?524+p.eot*2.86:413+p.eot*2.55;
+  const ay=p=>print?185-p.dec*4.5:414-p.dec*11.03;
+  const sample=r.annual.find(p=>p.date===r.input.date);
+  const curve=`<path data-trace="analemma" d="M ${r.annual.map(p=>point(ax(p),ay(p))).join(' L ')} Z" fill="none" stroke="${ink}" stroke-width="1.45"/>`;
+  const seasons=seasonDates.map((date,i)=>{
+    const p=r.annual.find(p=>p.date===date);
+    const left=i<2;
+    const label=txt(left?478:570,ay(p)+5,['Mar','Jun','Sep','Dec'][i],13,left?'text-anchor="end"':'');
+    return `<g data-season="${date}">${circ(ax(p),ay(p),4,ink)}${label}</g>`;
+  }).join('');
+  return group('analemma',curve+seasons+`<g data-marker="fixed-noon">${cross(ax(sample),ay(sample),print?8:4.5)}</g>`);
+}
+export function noonLabel(r) {
   const seconds=Math.round(Math.abs(r.standard)*60);
   const clock=(r.standard<0?'-':'+')+pad(Math.floor(seconds/3600))+':'+pad(Math.floor(seconds/60)%60)+(seconds%60?':'+pad(seconds%60):'');
-  labels+=txt(18,108,'PHASE',10,center+' '+bold)+txt(200,108,'LOCAL TIME  /  '+r.abbrs,10,center+' '+bold)+txt(415,108,'ANALEMMA',10,center+' '+bold)+txt(415,713,r.year+' / 12:00 UTC'+clock,7.8,center+' '+mono);
+  return r.year+' / 12:00 UTC'+clock;
+}
+// Local chart coordinates, independent of sheet dimensions, translation and footer.
+export function chartHeading(r,typography=defaultTypography) {
+  const {input}=r;
+  const display=displayTypeface(typography), body=bodyTypeface(typography);
+  const mono='font-family="'+body.family+'"';
+  const displayStyle='font-family="'+display.family+'"';
   const subtitle=input.subtitle ? subtitleLines(input.subtitle) : [];
   const title=input.title || (display.script?r.monthName+' / '+r.year:
     [r.monthName.toUpperCase().split('').join(' '),'/',String(r.year).split('').join(' ')].join('    '));
@@ -168,6 +198,11 @@ export function chartGeometry(r,{sparse=false,typography=defaultTypography}={}) 
   const heading=titleText+txt(0,63,coordinates(input),13,mono+' xml:space="preserve"')
     +subtitle.map((part,j)=>fitText(466,60+(j-(subtitle.length-1)/2)*subtitleSpacing,part,subtitleSize,224,'data-subtitle="true" text-anchor="end" '+displayStyle,display)).join('')
     +line(0,83,466,83);
-  return {width:466,height:721,layers:{heading:group('heading',heading),axes:group('axes',axes),traces:group('traces',traces),phaseSymbols:group('phase-symbols',icons),labels:group('labels',labels),markers:group('markers',markers),analemma:group('analemma',analemma)},legend:chartLegend(birth.day,r.monthName.slice(0,3),(input.eventType??'Birth')==='Birth')};
+  return group('heading',heading);
+}
+export function chartGeometry(r,{sparse=false,typography=defaultTypography}={}) {
+  const {birth,input}=r;
+  const plot=chartPlot(r,{sparse,typography});
+  return {width:466,height:721,layers:{heading:chartHeading(r,typography),...plot,analemma:solarPlot(r)},legend:chartLegend(birth.day,r.monthName.slice(0,3),(input.eventType??'Birth')==='Birth')};
 }
 

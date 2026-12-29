@@ -44,7 +44,13 @@ test('selects official Bambu colors and reusable custom filament spools',async({
   const pending=page.waitForEvent('download');
   await page.getByRole('button',{name:'Download map card 3MF'}).click();
   const download=await pending;
-  const model=strFromU8(unzipSync(readFileSync(await download.path()))['3D/3dmodel.model']);
+  const files=unzipSync(readFileSync(await download.path()));
+  const model=strFromU8(files['3D/3dmodel.model']);
+  const project=JSON.parse(strFromU8(files['Metadata/project_settings.config']));
+  expect(project.filament_colour).toEqual(['#FFFFFF','#24684C','#E5EDED']);
+  expect(project.filament_settings_id).toEqual(['Bambu PLA Basic @BBL X1C','Generic PLA Silk','Generic PLA']);
+  const settings=strFromU8(files['Metadata/model_settings.config']);
+  expect(settings.match(/value="Sky Atlas"\/><metadata key="extruder" value="1"/g)).toHaveLength(2);
   expect(model).toContain('name="Card body · Bambu Lab · PLA Basic · Jade White · 10100" displaycolor="#FFFFFFFF"');
   expect(model).toContain('name="Event location · Generic · PLA+ · Forest &amp; Pine · Silk" displaycolor="#24684CFF"');
 

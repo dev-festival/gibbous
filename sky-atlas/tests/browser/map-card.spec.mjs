@@ -3,6 +3,9 @@ import {tuneDateTime} from './date-time.mjs';
 import {mkdirSync,readFileSync} from 'node:fs';
 import {unzipSync,strFromU8} from 'fflate';
 
+const standFile=readFileSync(new URL('../../assets/Gibbous-Space-Toe-Stand-135mm.3mf',import.meta.url));
+const standMesh=strFromU8(unzipSync(standFile)['3D/3dmodel.model']).match(/<mesh>[\s\S]*?<\/mesh>/)[0];
+
 for(const tab of ['Calendar','Artist reference']){
   test(tab+' downloads an aligned three-part leap-day card',async({page})=>{
     await page.goto('/',{waitUntil:'domcontentloaded'});
@@ -21,6 +24,18 @@ for(const tab of ['Calendar','Artist reference']){
     await download.saveAs(path);
     const files=unzipSync(readFileSync(path));
     const model=strFromU8(files['3D/3dmodel.model']);
+    const settings=strFromU8(files['Metadata/model_settings.config']);
+    expect(settings.match(/<plate>/g)).toHaveLength(3);
+    expect(settings).toContain('key="plater_name" value="Gibbous print coupon"');
+    expect(settings).toContain('key="plater_name" value="Gibbous.Space · 135 mm toe stand"');
+    expect(model).toContain('<item objectid="8"');
+    expect(model).toContain('<vertex x="76" y="44" z="2"/>');
+    expect(settings.match(/key="extruder" value="[1234]"/g)).toHaveLength(10);
+    expect(settings).toContain('<part id="10" subtype="normal_part"><metadata key="name" value="Gibbous.Space · 135 mm toe stand"/><metadata key="extruder" value="4"/>');
+    expect(model).toContain('<item objectid="13" transform="1 0 0 0 1 0 0 0 1 742.4 119 0"/>');
+    expect(model).toContain('<component objectid="10"/>');
+    expect(model).toContain('name="Gibbous.Space · 135 mm toe stand" pid="9" pindex="3">'+standMesh);
+    expect(model).toContain('name="Clear PLA · Translucent" displaycolor="#E5EDEDFF"');
     for(const [i,name,low,high] of [[1,'Card body',0,2],[2,'Event location',0,.4],[3,'Sky Atlas',2,2.6]]){
       const mesh=model.split('name="'+name+'" pid=')[1].split('</object>')[0];
       const heights=new Set([...mesh.matchAll(/<vertex [^>]+ z="([^"]+)"/g)].map(m=>+m[1]));
@@ -52,5 +67,26 @@ test('map-off 3MF contains a solid body and chart only',async({page})=>{
   expect(model).not.toContain('Event location');
   expect(model).toContain('Card body');
   expect(model).toContain('Sky Atlas');
-  expect(model.match(/<component objectid=/g)).toHaveLength(2);
+  expect(model.match(/<component objectid=/g)).toHaveLength(5);
+  expect(model.match(/<item objectid=/g)).toHaveLength(3);
+  expect(model).toContain(standMesh);
+  const project=JSON.parse(strFromU8(files['Metadata/project_settings.config']));
+  expect(project.filament_colour).toHaveLength(3);
+  expect(project.filament_colour.at(-1)).toBe('#E5EDED');
+  expect(project.filament_settings_id.at(-1)).toBe('Generic PLA');
+});
+
+test('standalone coupon retains a single plate',async({page})=>{
+  await page.goto('/');
+  await page.getByRole('button',{name:'Open controls',exact:true}).click();
+  await page.getByLabel('Include location map in PDF and 3MF').uncheck();
+  await page.getByRole('button',{name:'Generate report'}).click();
+  await page.getByRole('button',{name:'3D print',exact:true}).click();
+  await page.getByLabel('Card layout').selectOption('coupon');
+  const pending=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Download coupon 3MF'}).click();
+  const download=await pending;
+  const files=unzipSync(readFileSync(await download.path()));
+  expect(strFromU8(files['Metadata/model_settings.config']).match(/<plate>/g)).toHaveLength(1);
+  expect(strFromU8(files['3D/3dmodel.model'])).not.toContain('toe stand');
 });

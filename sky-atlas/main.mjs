@@ -2,7 +2,7 @@ import {createCitySearch, mergeSearchResults, placeName, searchMapTiler} from '.
 import lookupTimeZone from '@photostructure/tz-lookup';
 import {cityMap} from './city-map.mjs';
 import {calculate,referenceInput,possibleInstants,local,zones} from './astronomy.mjs';
-import {pages,pageNames} from './pages.mjs';
+import {renderPages,pageNames} from './pages.mjs';
 import {coordinates,eventDetail} from './geometry.mjs';
 import {mapArtwork} from './print-map.mjs';
 import {defaultTypography} from './typography.mjs';
@@ -82,7 +82,7 @@ function customization(){
 }
 function updatePreview(){
   const month=report.monthName+' '+report.year, input=report.input;
-  el('sheets').innerHTML=pages(report,{withMap:mapEnabled(),typography}).join('');
+  renderPages(el('sheets'),report,{withMap:mapEnabled(),typography});
   el('title').placeholder=report.monthName+' / '+report.year;
   el('eventDetail').placeholder=eventDetail({...input,eventDetail:''});
   el('reportTitle').textContent=input.title || (input.eventName && input.eventType!=='Birth' ? input.eventName+' · '+month : month);
@@ -128,7 +128,7 @@ async function refreshModel(request){
     ]);
     if(request!==modelRequest || selected!==4)return;
     printViewer??=createPrintViewer(el('modelCanvas'),el('modelLightAngle').valueAsNumber,el('modelLightElevation').valueAsNumber);
-    printViewer.setModel(model,palette(),filamentPicker.selections());
+    printViewer.setModel(model,palette(),filamentPicker.selections(),layout!=='coupon' && el('modelStand').checked);
     displayedReport=captured;
     displayedLayout=layout;
     displayedTypography=settings;
@@ -151,6 +151,7 @@ function queueModel(){
 }
 for(const [id,view] of [['modelFront','front'],['modelBack','back'],['modelReset','reset']])
   el(id).onclick=()=>printViewer?.setView(view);
+el('modelStand').onchange=()=>printViewer?.setStandVisible(el('modelStand').checked);
 function updateLighting(){
   const degrees=el('modelLightAngle').valueAsNumber, elevation=el('modelLightElevation').valueAsNumber;
   el('modelLightValue').textContent=degrees+'°';
@@ -217,11 +218,13 @@ function updateMapOption(){
 }
 function updatePrintButtons(){
   const coupon=printLayout()==='coupon';
+  el('standToggle').hidden=coupon;
   el('3mf').textContent=coupon?'Download coupon 3MF':mapEnabled()?'Download map card 3MF':'Download card 3MF';
   el('stl').textContent=coupon?'Download coupon STL':'Download card STL';
-  el('cardInstructions').textContent=mapEnabled()
-    ? '3MF · Assign filaments to Card body, Event location and Sky Atlas in Bambu Studio. Print map-side down at 0.20 mm. STL · Front only, change filament at layer 11.'
-    : '3MF · Assign filaments to Card body and Sky Atlas. STL · Change filament at layer 11.';
+  const plates=coupon?'Coupon only':'Plate 1 card, plate 2 coupon, plate 3 toe stand (135 mm, clear PLA)';
+  el('cardInstructions').textContent='3MF · '+plates+'. Open as a Bambu Studio project with the selected filaments. '
+    +(mapEnabled()?'Print map-side down at 0.20 mm. ':'Print at 0.20 mm. ')
+    +'STL · Front only, change filament at layer 11.';
 }
 el('includeMap').onchange=markPending;
 for(const id of ['title','subtitle','eventDetail'])el(id).oninput=markPending;
@@ -374,12 +377,13 @@ async function downloadCard(format){
   try {
     let blob, view;
     if(format==='3mf'){
-      const [result,{packageCard}]=await Promise.all([
-        modelFor(layout,svg),import('./three-mf.mjs')
+      const [result,{packageCard},sample]=await Promise.all([
+        modelFor(layout,svg),import('./three-mf.mjs'),
+        coupon?null:modelFor('coupon',svg.cloneNode(true))
       ]);
       const {parts,width,height}=result.model;
       view=result.view;
-      blob=packageCard(parts,width,height,colors,selections,coupon?'Gibbous print coupon':undefined);
+      blob=packageCard(parts,width,height,colors,selections,coupon?'Gibbous print coupon':undefined,sample?.model);
     }else{
       const {cardSTL}=await import('./card.mjs');
       blob=await cardSTL(svg,layout,settings);
@@ -409,7 +413,7 @@ el('download').onclick=async()=>{
     await registerPdfFonts(doc,settings);
     // Render from the captured report even if the user switches tabs during export.
     const holder=document.createElement('div');holder.style.cssText='position:fixed;left:-5000px;top:0;width:742px;pointer-events:none';
-    holder.innerHTML=pages(captured,{withMap,typography:settings}).join('');document.body.append(holder);
+    renderPages(holder,captured,{withMap,typography:settings});document.body.append(holder);
     try{
       for(const [i,svg] of [...holder.children].entries()){
         if(i)doc.addPage('letter');

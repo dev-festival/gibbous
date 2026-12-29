@@ -4,6 +4,30 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import {partColors,partKeys} from './card-palette.mjs';
 import {filamentFinish,filamentFinishes} from './filament-finish.mjs';
+import {standFilament,standSlot,toeStandAsset} from './toe-stand.mjs';
+
+function standGeometry(){
+  const xml=new DOMParser().parseFromString(toeStandAsset().mesh,'application/xml');
+  const vertices=xml.getElementsByTagName('vertex');
+  const triangles=xml.getElementsByTagName('triangle');
+  const positions=new Float32Array(vertices.length*3);
+  const indices=new Uint16Array(triangles.length*3);
+  for(let i=0;i<vertices.length;i++){
+    const v=vertices[i];
+    positions.set([+v.getAttribute('x'),+v.getAttribute('y'),+v.getAttribute('z')],i*3);
+  }
+  for(let i=0;i<triangles.length;i++){
+    const t=triangles[i];
+    indices.set([+t.getAttribute('v1'),+t.getAttribute('v2'),+t.getAttribute('v3')],i*3);
+  }
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));
+  geometry.setIndex(new THREE.BufferAttribute(indices,1));
+  const flat=geometry.toNonIndexed();
+  geometry.dispose();
+  flat.computeVertexNormals();
+  return flat;
+}
 
 export function createPrintViewer(host,lightAngle=315,lightElevation=25) {
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
@@ -82,7 +106,7 @@ export function createPrintViewer(host,lightAngle=315,lightElevation=25) {
   controls.maxZoom=5;
   controls.rotateSpeed=.75;
   controls.zoomSpeed=.85;
-  let model, lightingFrame=0;
+  let model, stand, lightingFrame=0;
   function render(){
     if(host.clientWidth && host.clientHeight)renderer.render(scene,camera);
   }
@@ -161,10 +185,19 @@ export function createPrintViewer(host,lightAngle=315,lightElevation=25) {
 
   function applyFinish(material,filament){
     const finish=filamentFinish(filament);
-    if(material.userData.finish===finish)return;
+    const intensity=filament?.finishIntensity??(finish==='translucent'?60:70);
+    if(material.userData.finish===finish && material.userData.intensity===intensity)return;
     const {label,...properties}=filamentFinishes[finish];
+    if(finish==='silk'){
+      const strength=THREE.MathUtils.clamp(intensity/70,0,1.43);
+      for(const key of ['roughness','metalness','clearcoat','clearcoatRoughness','envMapIntensity']){
+        properties[key]=THREE.MathUtils.lerp(filamentFinishes.satin[key],properties[key],strength);
+      }
+    }
     Object.assign(material,properties);
+    material.transmission=finish==='translucent'?THREE.MathUtils.clamp(intensity/100,0,1):0;
     material.userData.finish=finish;
+    material.userData.intensity=intensity;
     material.needsUpdate=true;
   }
   function setMaterials(palette,filaments={}){
@@ -176,8 +209,43 @@ export function createPrintViewer(host,lightAngle=315,lightElevation=25) {
     });
     render();
   }
-  function setModel(next,palette,filaments={}){
-    if(model===next){setMaterials(palette,filaments);return;}
+  function setStandVisible(visible){
+    if(!model)return;
+    if(visible && !stand){
+      const material=new THREE.MeshPhysicalMaterial({
+        color:standFilament.color,envMap:studioEnvironment,envMapIntensity:.35,
+        roughness:.44,transmission:.86,ior:1.46,thickness:5,
+        clearcoat:.15,clearcoatRoughness:.38
+      });
+      stand=new THREE.Mesh(standGeometry(),material);
+      stand.rotation.x=-Math.PI/2;
+      stand.receiveShadow=true;
+      scene.add(stand);
+    }
+    if(stand)stand.visible=visible;
+    const halfHeight=model.height/2;
+    card.rotation.x=0;
+    card.position.set(0,0,0);
+    contactShadow.position.set(0,-halfHeight-.5,0);
+    contactShadow.scale.set(model.width+50,60,1);
+    if(visible){
+      const angle=THREE.MathUtils.degToRad(standSlot.lean);
+      const sin=Math.sin(angle), cos=Math.cos(angle);
+      const floor=-(standSlot.seat+model.height*cos+2.6*sin)/2;
+      const depth=halfHeight*sin;
+      stand.position.set(0,floor,depth);
+      card.rotation.x=-angle;
+      // Seat the bottom rear edge against the angled back wall of the slot.
+      const rearEdge=new THREE.Vector3(0,-halfHeight,-1.3).applyQuaternion(card.quaternion);
+      card.position.set(0,floor+standSlot.seat,depth-standSlot.width/(2*cos)).sub(rearEdge);
+      contactShadow.position.set(0,floor-.5,depth-9);
+      contactShadow.scale.set(model.width+50,110,1);
+    }
+    renderer.shadowMap.needsUpdate=true;
+    render();
+  }
+  function setModel(next,palette,filaments={},showStand=false){
+    if(model===next){setMaterials(palette,filaments);setStandVisible(showStand);return;}
     for(const mesh of [...card.children]){
       card.remove(mesh);
       mesh.geometry.dispose();
@@ -205,9 +273,8 @@ export function createPrintViewer(host,lightAngle=315,lightElevation=25) {
       card.add(mesh);
     }
     model=next;
-    contactShadow.scale.set(next.width+50,60,1);
-    renderer.shadowMap.needsUpdate=true;
+    setStandVisible(showStand);
     resize();
   }
-  return {setModel,setMaterials,setView,setLighting};
+  return {setModel,setMaterials,setView,setLighting,setStandVisible};
 }

@@ -14,43 +14,19 @@ function preparePrintLabels(svg) {
   const fixedNoon = svg.querySelector('[data-layer="labels"] text:last-child');
   fixedNoon.setAttribute('x', 466);
   fixedNoon.setAttribute('text-anchor', 'end');
-  // Short lines keep the enlarged notes within the calendar's legend column.
-  const notes = svg.querySelectorAll('[data-layer="legend"] > text[fill]');
-  notes.forEach((note,i)=>{
-    const [label,detail] = note.textContent.split(' · ');
-    note.setAttribute('y', 342 + i*46);
-    note.textContent = label;
-    const next = document.createElementNS(svg.namespaceURI,'tspan');
-    next.setAttribute('x',0);
-    next.setAttribute('dy',18);
-    next.textContent = detail;
-    note.append(next);
-  });
+  // Share a line above the 12 mm stand lip on the artist card.
+  fixedNoon.setAttribute('y',715);
+  svg.querySelector('[data-event-detail]').setAttribute('y',775);
 }
 
-function fitLegendTypography(svg,body,typography) {
-  const legend=svg.querySelector('[data-layer="legend"]');
-  if(!legend)return;
-  const ctx=document.createElement('canvas').getContext('2d');
-  function fit(nodes,preferred){
-    ctx.font='400 '+preferred+'px '+body.family;
-    let size=preferred;
-    for(const node of nodes){
-      const available=148-Number(node.getAttribute('x'));
-      const lines=node.querySelector('tspan')
-        ? [node.firstChild.textContent,...[...node.querySelectorAll('tspan')].map(t=>t.textContent)]
-        : [node.textContent];
-      for(const line of lines){
-        const width=ctx.measureText(line).width;
-        const room=available-.45*Math.max(0,line.length-1)-printStroke(.65,typography);
-        if(width>0)size=Math.min(size,preferred*room/width);
-      }
-    }
-    for(const node of nodes)node.style.fontSize=size+'px';
+function prepareCalendar(svg) {
+  const calendar=svg.querySelector('[data-calendar]');
+  calendar.removeAttribute('transform');
+  svg.replaceChildren(calendar);
+  // The card uses thicker strokes, but keeps the fitted page typography.
+  for(const node of calendar.querySelectorAll('text')){
+    node.style.fontSize=node.getAttribute('font-size')+'px';
   }
-  fit(legend.querySelectorAll(':scope > g text'),12.5);
-  fit(legend.querySelectorAll(':scope > text[fill]'),14);
-  fit(legend.querySelectorAll(':scope > text:not([fill]):not(:first-child)'),14);
 }
 
 // Keep the card's drawing scale and fitted lettering, shortening long samples
@@ -96,21 +72,22 @@ function couponArtwork(svg,display,typography) {
 // and reads from the same side as the screen preview.
 async function artwork(svg, layout, typography=defaultTypography) {
   const coupon=layout==='coupon', artist=layout===true;
+  const printCalendar=!coupon&&!artist;
   const width = coupon ? 76 : artist ? 150 : 194, height = coupon ? 44 : 238;
   svg.removeAttribute('hidden');
-  svg.setAttribute('viewBox', coupon ? '0 0 256 148' : artist ? '125 36 510 797' : '53 38 654 804');
+  svg.setAttribute('viewBox', coupon ? '0 0 256 148' : artist ? '125 36 510 797' : '0 0 654 804');
   svg.setAttribute('width', width * pixelsPerMM);
   svg.setAttribute('height', height * pixelsPerMM);
   svg.querySelector('rect').remove();
-  preparePrintLabels(svg);
+  if(printCalendar)prepareCalendar(svg);
+  else preparePrintLabels(svg);
   const display=displayTypeface(typography), body=bodyTypeface(typography);
   const [fonts]=await Promise.all([embeddedFontCSS(typography),loadTypography(typography)]);
-  fitLegendTypography(svg,body,typography);
   const style = document.createElementNS(svg.namespaceURI, 'style');
   style.textContent = `
     ${fonts}
     line, :where(path[stroke]), circle { stroke: black !important; stroke-width: 1.7 !important; }
-    [data-trace="moonrise"] { stroke-width: 3 !important; }
+    [data-trace="moonrise"], [data-layer="legend"] g:first-of-type line { stroke-width: 3 !important; }
     /* One drawing unit is about 0.295 mm on either card. Match the
        twilight key and traces with 2.35 mm runs and a 0.77 mm width. */
     [stroke-dasharray="1 2.5"] { stroke-dasharray: 8 4; stroke-width: 2.6 !important; }
@@ -124,10 +101,23 @@ async function artwork(svg, layout, typography=defaultTypography) {
     [data-layer="legend"] text { font-size: 14px; }
     [data-layer="legend"] > g text { font-size: 12.5px; }
     [data-layer="legend"] > text:first-child { font-size: 17px; }
+    [data-layer="analemma"] text { font-size: 13px; }
   `;
-  for (const label of svg.querySelectorAll('[data-title], [data-subtitle], [data-event-detail]')) {
+  const labels=printCalendar?[]:svg.querySelectorAll('[data-title], [data-subtitle], [data-event-detail]');
+  for (const label of labels) {
     const size=Number(label.getAttribute('font-size'));
     let printSize=label.hasAttribute('data-event-detail') ? Math.min(15,size*1.3) : size;
+    if(label.hasAttribute('data-event-detail')){
+      const ctx=document.createElement('canvas').getContext('2d');
+      ctx.font='400 15px '+body.family;
+      ctx.letterSpacing='.45px';
+      const noon=svg.querySelector('[data-layer="labels"] text:last-child');
+      const room=466-ctx.measureText(noon.textContent).width-16;
+      ctx.font='400 '+printSize+'px '+display.family;
+      ctx.letterSpacing='0px';
+      const width=ctx.measureText(label.textContent).width;
+      if(width>room)printSize*=room/width;
+    }
     if(label.hasAttribute('data-title')){
       const ctx=document.createElement('canvas').getContext('2d');
       ctx.font='400 '+printSize+'px '+display.family;
@@ -284,8 +274,10 @@ export async function cardModel(svg,layout,view,typography=defaultTypography) {
 }
 
 export async function card3MF(svg,layout,view,palette,typography=defaultTypography) {
-  const [{parts,width,height},{packageCard}]=await Promise.all([
-    cardModel(svg,layout,view,typography),import('./three-mf.mjs')
+  const coupon=layout==='coupon';
+  const [{parts,width,height},{packageCard},sample]=await Promise.all([
+    cardModel(svg,layout,view,typography),import('./three-mf.mjs'),
+    coupon?null:cardModel(svg.cloneNode(true),'coupon',view,typography)
   ]);
-  return packageCard(parts,width,height,palette,{},layout==='coupon'?'Gibbous print coupon':undefined);
+  return packageCard(parts,width,height,palette,{},coupon?'Gibbous print coupon':undefined,sample);
 }

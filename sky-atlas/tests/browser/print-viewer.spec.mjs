@@ -1,6 +1,59 @@
 import {test,expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {unzipSync,strFromU8} from 'fflate';
+import {decode} from 'fast-png';
+
+test('135 mm clear toe stand stays seated across card layouts',async({page},info)=>{
+  await page.route('https://api.maptiler.com/**',route=>route.abort());
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto('/');
+  await page.getByRole('button',{name:'3D print',exact:true}).click();
+  const canvas=page.locator('#modelCanvas canvas');
+  await expect(canvas).toBeVisible({timeout:30000});
+  const toggle=page.getByRole('switch',{name:'Show toe stand'});
+  await expect(toggle).not.toBeChecked();
+  const bare=await canvas.screenshot();
+  await toggle.check();
+  const seated=await canvas.screenshot({path:info.outputPath('calendar-stand.png')});
+  expect(seated.equals(bare)).toBe(false);
+  await page.getByRole('button',{name:'Open controls',exact:true}).click();
+  await page.getByRole('button',{name:'Front',exact:true}).click();
+  const original=decode(await canvas.screenshot());
+  await page.locator('#bodyColor').fill('#c7272c');
+  await page.locator('#chartColor').fill('#fff6e4');
+  const front=decode(await canvas.screenshot({path:info.outputPath('front-stand.png')}));
+  const pixel=(image,x,y)=>{
+    const offset=(Math.round(y*image.height)*image.width+Math.round(x*image.width))*image.channels;
+    return image.data.subarray(offset,offset+3);
+  };
+  const foot=pixel(front,.5,.91);
+  expect(foot[0]).toBeLessThan(foot[1]*1.3);
+  // A translucent stand picks up some of the color behind it.
+  expect(Math.abs(foot[0]-pixel(original,.5,.91)[0])).toBeLessThan(45);
+  // In the front view, measure the lip against the known 194 mm card width.
+  const row=Math.round(.885*front.height)*front.width*front.channels;
+  const red=Array.from({length:front.width},(_,i)=>front.data[row+i*front.channels+1]<130);
+  const cardWidth=red.lastIndexOf(true)-red.indexOf(true)+1;
+  const measured=194*(1-red.filter(Boolean).length/cardWidth);
+  expect(Math.abs(measured-135)).toBeLessThan(2);
+  await page.getByRole('button',{name:'Back',exact:true}).click();
+  await canvas.screenshot({path:info.outputPath('back-stand.png')});
+  await page.getByLabel('Card layout').selectOption('1');
+  await expect(page.locator('#modelDimensions')).toContainText('150 × 238',{timeout:30000});
+  await expect(toggle).toBeChecked();
+  await page.getByRole('button',{name:'Reset view',exact:true}).click();
+  const artist=await canvas.screenshot({path:info.outputPath('artist-stand.png')});
+  await toggle.uncheck();
+  expect((await canvas.screenshot()).equals(artist)).toBe(false);
+  await toggle.check();
+  await page.getByLabel('Card layout').selectOption('coupon');
+  await expect(toggle).toBeHidden();
+  await expect(page.locator('#modelDimensions')).toContainText('76 × 44',{timeout:30000});
+  await canvas.screenshot({path:info.outputPath('coupon.png')});
+  await page.getByLabel('Card layout').selectOption('0');
+  await expect(page.locator('#modelDimensions')).toContainText('194 × 238',{timeout:30000});
+  await expect(toggle).toBeChecked();
+});
 
 test('rotates the actual print, updates colors and exports matching 3MF materials',async({page},info)=>{
   await page.route('https://api.maptiler.com/**',route=>route.abort());
@@ -88,13 +141,13 @@ test('rotates the actual print, updates colors and exports matching 3MF material
   await expect.poll(async()=>Number(await title.getAttribute('font-size'))).toBeGreaterThan(originalTitleSize);
   await page.getByLabel('Title alignment').selectOption('center');
   await expect(title).toHaveAttribute('text-anchor','middle');
-  await expect(title).toHaveAttribute('x','233');
+  await expect(title).toHaveAttribute('x','211.5');
   await expect(page.locator('#modelStatus')).toBeEmpty({timeout:30000});
   const centered=await canvas.screenshot({path:info.outputPath('centered-title.png')});
   expect(centered.equals(personalized)).toBe(false);
   await page.getByLabel('Title alignment').selectOption('right');
   await expect(title).toHaveAttribute('text-anchor','end');
-  await expect(title).toHaveAttribute('x','466');
+  await expect(title).toHaveAttribute('x','399');
   await expect(page.locator('#modelStatus')).toBeEmpty({timeout:30000});
   const rightTitle=await canvas.screenshot({path:info.outputPath('right-title.png')});
   expect(rightTitle.equals(centered)).toBe(false);
