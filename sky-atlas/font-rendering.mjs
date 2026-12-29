@@ -21,7 +21,9 @@ function fontData(file) {
 }
 
 export async function loadTypography(typography) {
-  await Promise.all(selectedFaces(typography).flatMap(face=>[
+  // The back mark keeps its own lettering when the chart typeface changes.
+  const faces=new Set([...selectedFaces(typography),bodyTypeface()]);
+  await Promise.all([...faces].flatMap(face=>[
     document.fonts.load('400 16px '+face.family),
     document.fonts.load('700 16px '+face.family)
   ]));

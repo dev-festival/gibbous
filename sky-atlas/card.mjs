@@ -3,6 +3,7 @@ import earcut from 'earcut';
 import {defaultTypography,printStroke,displayTypeface,bodyTypeface} from './typography.mjs';
 import {embeddedFontCSS,loadTypography} from './font-rendering.mjs';
 import {line,phaseSymbol,styles,txt} from './geometry.mjs';
+import {brandArtwork,mapArtwork} from './print-map.mjs';
 
 const base = 2, top = 2.6, pixelsPerMM = 8;
 
@@ -170,10 +171,10 @@ function inside([x,y], ring) {
   return hit;
 }
 
-function surfaceMeshes({width,height,polys},low,high,split) {
+function surfaceMeshes({width,height},layers,low,high,split) {
   const plate = [[0,0],[width,0],[width,height],[0,height]];
-  const raised=[], fieldSurface=[];
-  let faces=raised;
+  const fieldSurface=[];
+  let faces;
   const recesses = [], outlines = [];
   function cap(rings,z,up) {
     const points = rings.flat(), holes = [];
@@ -191,25 +192,30 @@ function surfaceMeshes({width,height,polys},low,high,split) {
       faces.push([[x,y,lo],[u,v,lo],[u,v,hi]], [[x,y,lo],[u,v,hi],[x,y,hi]]);
     });
   }
-  for (const poly of polys) {
-    const rings = poly.map(closed=>{
-      // Snap to a binary grid before triangulation so STL float32 vertices
-      // and collinearity tests use exactly the same coordinates.
-      const raw = closed.slice(0,-1).map(p=>p.map(n=>Math.round(n*1024)/1024));
-      return raw.filter(([x,y],i)=>{
-        const a=raw[(i+raw.length-1)%raw.length], b=raw[(i+1)%raw.length];
-        return (x-a[0])*(b[1]-y)!==(y-a[1])*(b[0]-x);
-      }).map(([x,y])=>[x/pixelsPerMM,height-y/pixelsPerMM]);
-    });
-    cap(rings,high,true);
-    rings.forEach(r=>walls(r,low,high));
-    if(split) cap(rings,low,false);
-    outlines.push(rings[0]);
-    for (const hole of rings.slice(1)) {
-      const xs=hole.map(p=>p[0]), ys=hole.map(p=>p[1]);
-      recesses.push({rings:[hole],left:Math.min(...xs),right:Math.max(...xs),bottom:Math.min(...ys),upper:Math.max(...ys)});
+  function buildLayer(polys){
+    faces=[];
+    for (const poly of polys) {
+      const rings = poly.map(closed=>{
+        // Snap to a binary grid before triangulation so STL float32 vertices
+        // and collinearity tests use exactly the same coordinates.
+        const raw = closed.slice(0,-1).map(p=>p.map(n=>Math.round(n*1024)/1024));
+        return raw.filter(([x,y],i)=>{
+          const a=raw[(i+raw.length-1)%raw.length], b=raw[(i+1)%raw.length];
+          return (x-a[0])*(b[1]-y)!==(y-a[1])*(b[0]-x);
+        }).map(([x,y])=>[x/pixelsPerMM,height-y/pixelsPerMM]);
+      });
+      cap(rings,high,true);
+      rings.forEach(r=>walls(r,low,high));
+      if(split) cap(rings,low,false);
+      outlines.push(rings[0]);
+      for (const hole of rings.slice(1)) {
+        const xs=hole.map(p=>p[0]), ys=hole.map(p=>p[1]);
+        recesses.push({rings:[hole],left:Math.min(...xs),right:Math.max(...xs),bottom:Math.min(...ys),upper:Math.max(...ys)});
+      }
     }
+    return faces;
   }
+  const raised=layers.map(buildLayer);
   // Assign islands to the innermost surrounding recess (e.g. text counters
   // or chart marks enclosed by intersecting traces).
   recesses.sort((a,b)=>(a.right-a.left)*(a.upper-a.bottom)-(b.right-b.left)*(b.upper-b.bottom));
@@ -222,14 +228,16 @@ function surfaceMeshes({width,height,polys},low,high,split) {
   faces=fieldSurface;
   for (const r of recesses) cap(r.rings,low,true);
   cap(field,low,true);
-  if(split) return {raised,fieldSurface};
-  walls(plate,0,low);
-  cap([plate],0,false);
-  return raised.concat(fieldSurface);
+  return {raised,fieldSurface};
 }
 
 export async function cardSTL(svg, layout, typography=defaultTypography) {
-  const faces=surfaceMeshes(await artwork(svg,layout,typography),base,top,false);
+  const front=await artwork(svg,layout,typography);
+  const {width,height}=front;
+  const {raised:[chart],fieldSurface}=surfaceMeshes(front,[front.polys],base,top,false);
+  const {body}=backSurface(width,height,null,layout,typography,false);
+  // A single-material STL leaves the logo recessed instead of filling the pocket.
+  const faces=chart.concat(fieldSurface,body);
   const bytes = new ArrayBuffer(84+50*faces.length), out=new DataView(bytes);
   out.setUint32(80,faces.length,true);
   faces.forEach(([a,b,c],i)=>{
@@ -244,33 +252,41 @@ export async function cardSTL(svg, layout, typography=defaultTypography) {
   return new Blob([bytes],{type:'model/stl'});
 }
 
-export async function cardModel(svg,layout,view,typography=defaultTypography) {
-  const {mapArtwork}=await import('./print-map.mjs');
-  const front=await artwork(svg,layout,typography);
-  const {width,height}=front;
-  const chart=surfaceMeshes(front,base,top,true).raised;
-  if (!view) {
-    const plate=surfaceMeshes({width,height,polys:[]},base,top,false);
-    return {parts:[plate,chart],width,height};
+function backSurface(width,height,view,layout,typography,split){
+  const layers=[canvasContours(brandArtwork(width,height,pixelsPerMM))];
+  if(view){
+    const map=layout==='coupon'
+      ? mapArtwork(view,194,238,pixelsPerMM,true,typography,{width,height})
+      : mapArtwork(view,width,height,pixelsPerMM,true,typography);
+    layers.push(canvasContours(map));
   }
-  const map=layout==='coupon'
-    ? mapArtwork(view,194,238,pixelsPerMM,true,typography,{width,height})
-    : mapArtwork(view,width,height,pixelsPerMM,true,typography);
-  const mapPolys=canvasContours(map);
-  const {raised:inlay,fieldSurface}=surfaceMeshes({width,height,polys:mapPolys},0,.4,true);
+  const {raised,fieldSurface}=surfaceMeshes({width,height},layers,0,.4,split);
   // The inlay's ceiling and side walls bound the matching pocket in the body.
   const body=fieldSurface.map(face=>face.reverse());
-  for(const face of inlay) {
-    if(face.some(point=>point[2]>0)) body.push([face[2],face[1],face[0]]);
+  for(const layer of raised){
+    for(const face of layer) {
+      if(face.some(point=>point[2]>0)) body.push([face[2],face[1],face[0]]);
+    }
   }
   const plate=[[0,0],[width,0],[width,height],[0,height]];
   for(const [i,[x,y]] of plate.entries()) {
     const [u,v]=plate[(i+1)%4];
     body.push([[x,y,0],[u,v,0],[u,v,base]],[[x,y,0],[u,v,base],[x,y,base]]);
   }
-  const upper=plate.map(p=>[...p,base]);
-  body.push([upper[0],upper[1],upper[2]],[upper[0],upper[2],upper[3]]);
-  return {parts:[body,inlay,chart],width,height};
+  if(split){
+    const upper=plate.map(p=>[...p,base]);
+    body.push([upper[0],upper[1],upper[2]],[upper[0],upper[2],upper[3]]);
+  }
+  return {body,brand:raised[0],map:raised[1]};
+}
+
+export async function cardModel(svg,layout,view,typography=defaultTypography) {
+  const front=await artwork(svg,layout,typography);
+  const {width,height}=front;
+  const {raised:[chart]}=surfaceMeshes(front,[front.polys],base,top,true);
+  const {body,brand,map}=backSurface(width,height,view,layout,typography,true);
+  const artworkPart=chart.concat(brand);
+  return {parts:map?[body,map,artworkPart]:[body,artworkPart],width,height};
 }
 
 export async function card3MF(svg,layout,view,palette,typography=defaultTypography) {

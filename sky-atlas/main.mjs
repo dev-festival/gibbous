@@ -223,8 +223,7 @@ function updatePrintButtons(){
   el('stl').textContent=coupon?'Download coupon STL':'Download card STL';
   const plates=coupon?'Coupon only':'Plate 1 card, plate 2 coupon, plate 3 toe stand (135 mm, clear PLA)';
   el('cardInstructions').textContent='3MF · '+plates+'. Open as a Bambu Studio project with the selected filaments. '
-    +(mapEnabled()?'Print map-side down at 0.20 mm. ':'Print at 0.20 mm. ')
-    +'STL · Front only, change filament at layer 11.';
+    +'Print back-side down at 0.20 mm. STL · Recessed back mark, change filament at layer 11.';
 }
 el('includeMap').onchange=markPending;
 for(const id of ['title','subtitle','eventDetail'])el(id).oninput=markPending;

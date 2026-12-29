@@ -33,7 +33,7 @@ for (const [tab,width] of [['Calendar',194],['Artist reference',150]]) {
     }
     expect([maxX,maxY]).toEqual([width,238]);
     expect(lowestArtwork).toBeGreaterThanOrEqual(15);
-    expect([...heights].sort()).toEqual(['0.0','2.0','2.6']);
+    expect([...heights].sort()).toEqual(['0.0','0.4','2.0','2.6']);
     expect([...edges.values()].filter(e=>e.count!==2||e.balance!==0).length).toBe(0);
   });
 }

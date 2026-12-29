@@ -1,26 +1,61 @@
 import coast from './world.svg?raw';
 import {projectLatitude} from './terrain-map.mjs';
 import {defaultTypography,printStroke,bodyTypeface} from './typography.mjs';
+import {lunarDiskPath} from './wordmark.mjs';
 
-// Draw in millimeters as seen from the back, mirrored once onto the build plate.
-export function mapArtwork(view, cardWidth, cardHeight, resolution, mirrored=true, typography=defaultTypography, coupon) {
+function backCanvas(width,height,resolution,mirrored){
   const canvas=document.createElement('canvas');
-  canvas.width=(coupon?.width??cardWidth)*resolution;
-  canvas.height=(coupon?.height??cardHeight)*resolution;
+  canvas.width=width*resolution;
+  canvas.height=height*resolution;
   const ctx=canvas.getContext('2d');
   ctx.fillStyle='white';
   ctx.fillRect(0,0,canvas.width,canvas.height);
   ctx.setTransform(mirrored?-resolution:resolution,0,0,resolution,mirrored?canvas.width:0,0);
-  const scale=Math.min((cardWidth-18)/view.width,(cardHeight-32)/view.height);
+  return canvas;
+}
+
+// The full-size mark starts 25 mm above the edge, just above the rear support.
+function drawBrand(ctx,width,height){
+  ctx.save();
+  ctx.translate(width/2,height-(height===44?7:30));
+  ctx.fillStyle=ctx.strokeStyle='black';
+  ctx.font='700 5.2px InterPrint, sans-serif';
+  ctx.letterSpacing='.34px';
+  const text='GIBBOUS.SPACE';
+  const start=-(ctx.measureText(text).width+13)/2;
+  const disk={cx:start+5,cy:0,rx:5,ry:5,insetX:.5,insetY:.5};
+  ctx.fill(new Path2D(lunarDiskPath(28,315,disk)),'evenodd');
+  ctx.fillText(text,start+13,-.3);
+  ctx.font='400 3.5px InterPrint, sans-serif';
+  ctx.letterSpacing='.85px';
+  ctx.lineWidth=.22;
+  ctx.strokeText('EST. 2026',start+13,4);
+  ctx.fillText('EST. 2026',start+13,4);
+  ctx.restore();
+}
+
+export function brandArtwork(width,height,resolution){
+  const canvas=backCanvas(width,height,resolution,true);
+  drawBrand(canvas.getContext('2d'),width,height);
+  return canvas;
+}
+
+// Draw in millimeters as seen from the back, mirrored once onto the build plate.
+export function mapArtwork(view, cardWidth, cardHeight, resolution, mirrored=true, typography=defaultTypography, coupon) {
+  const canvas=backCanvas(coupon?.width??cardWidth,coupon?.height??cardHeight,resolution,mirrored);
+  const ctx=canvas.getContext('2d');
+  if(!mirrored)drawBrand(ctx,cardWidth,cardHeight);
+  const scale=Math.min((cardWidth-18)/view.width,(cardHeight-58)/view.height);
   const w=view.width*scale,h=view.height*scale;
   const px=(view.pin.x-view.x)*scale, py=(view.pin.y-view.y)*scale;
-  if(coupon)ctx.translate(coupon.width/2-px,coupon.height/2-py);
-  else ctx.translate((cardWidth-w)/2,(cardHeight-h)/2-4);
+  if(coupon)ctx.translate(coupon.width/2-px,(coupon.height-14)/2-py);
+  else ctx.translate((cardWidth-w)/2,(cardHeight-h)/2-19);
   ctx.lineJoin='round';
   ctx.lineCap='round';
   ctx.save();
   ctx.beginPath();
-  ctx.rect(0,0,w,h);
+  if(coupon)ctx.rect(px-coupon.width/2,py-(coupon.height-14)/2,coupon.width,coupon.height-14);
+  else ctx.rect(0,0,w,h);
   ctx.clip();
   if (view.features===null) {
     ctx.save();
@@ -65,9 +100,9 @@ export function mapArtwork(view, cardWidth, cardHeight, resolution, mirrored=tru
     ctx.beginPath();ctx.arc(px,py,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
   }
   ctx.restore();
+  if(coupon)return canvas;
   ctx.lineWidth=.85;
   ctx.strokeRect(0,0,w,h);
-  if(coupon)return canvas;
   ctx.fillStyle='black';ctx.textAlign='center';
   const family=bodyTypeface(typography).family;
   ctx.font='400 4.5px '+family+', sans-serif';

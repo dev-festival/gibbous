@@ -36,10 +36,19 @@ for(const tab of ['Calendar','Artist reference']){
     expect(model).toContain('<component objectid="10"/>');
     expect(model).toContain('name="Gibbous.Space · 135 mm toe stand" pid="9" pindex="3">'+standMesh);
     expect(model).toContain('name="Clear PLA · Translucent" displaycolor="#E5EDEDFF"');
-    for(const [i,name,low,high] of [[1,'Card body',0,2],[2,'Event location',0,.4],[3,'Sky Atlas',2,2.6]]){
+    for(const [i,name,low,high] of [[1,'Card body',0,2],[2,'Event location',0,.4],[3,'Sky Atlas',0,2.6]]){
       const mesh=model.split('name="'+name+'" pid=')[1].split('</object>')[0];
       const heights=new Set([...mesh.matchAll(/<vertex [^>]+ z="([^"]+)"/g)].map(m=>+m[1]));
       expect([Math.min(...heights),Math.max(...heights)]).toEqual([low,high]);
+      if(name==='Sky Atlas'){
+        const back=[...mesh.matchAll(/<vertex x="[^"]+" y="([^"]+)" z="0"\/>/g)].map(m=>+m[1]);
+        expect(Math.min(...back)).toBeCloseTo(25,0);
+        expect(Math.max(...back)).toBeCloseTo(35,0);
+      }
+      if(name==='Event location'){
+        const back=[...mesh.matchAll(/<vertex x="[^"]+" y="([^"]+)" z="0"\/>/g)].map(m=>+m[1]);
+        expect(Math.min(...back)).toBeGreaterThan(35);
+      }
       expect(model).toContain('<component objectid="'+i+'"/>');
       const edges=new Map();
       for(const [,a,b,c] of mesh.matchAll(/<triangle v1="(\d+)" v2="(\d+)" v3="(\d+)"/g)){
@@ -54,7 +63,7 @@ for(const tab of ['Calendar','Artist reference']){
   });
 }
 
-test('map-off 3MF contains a solid body and chart only',async({page})=>{
+test('map-off 3MF retains the brand in the chart filament',async({page})=>{
   await page.goto('/');
   await page.getByRole('button',{name:'Open controls',exact:true}).click();
   await page.getByLabel('Include location map in PDF and 3MF').uncheck();
@@ -67,6 +76,7 @@ test('map-off 3MF contains a solid body and chart only',async({page})=>{
   expect(model).not.toContain('Event location');
   expect(model).toContain('Card body');
   expect(model).toContain('Sky Atlas');
+  expect(model.split('name="Sky Atlas" pid=')[1].split('</object>')[0]).toContain('z="0.4"');
   expect(model.match(/<component objectid=/g)).toHaveLength(5);
   expect(model.match(/<item objectid=/g)).toHaveLength(3);
   expect(model).toContain(standMesh);
