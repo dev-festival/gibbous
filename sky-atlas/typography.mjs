@@ -14,6 +14,9 @@ export function bodyTypeface(typography=defaultTypography) {
   const face=displayTypeface(typography);
   return face.script?typefaces.sans:face;
 }
+export function printBodyTypeface(typography=defaultTypography) {
+  return typography.fontFamily==='serif'?typefaces.sans:bodyTypeface(typography);
+}
 export function printStroke(base,typography=defaultTypography) {
   return base*typography.fontWeight/100;
 }

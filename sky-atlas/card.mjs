@@ -1,6 +1,6 @@
 import {contours} from 'd3-contour';
 import earcut from 'earcut';
-import {defaultTypography,printStroke,displayTypeface,bodyTypeface} from './typography.mjs';
+import {defaultTypography,printStroke,displayTypeface,printBodyTypeface} from './typography.mjs';
 import {embeddedFontCSS,loadTypography} from './font-rendering.mjs';
 import {line,phaseSymbol,styles,txt} from './geometry.mjs';
 import {brandArtwork,mapArtwork} from './print-map.mjs';
@@ -18,6 +18,8 @@ function preparePrintLabels(svg) {
   // Share a line above the 12 mm stand lip on the artist card.
   fixedNoon.setAttribute('y',715);
   svg.querySelector('[data-event-detail]').setAttribute('y',775);
+  // Leave room for the enlarged times between the chart and the solar curve.
+  svg.querySelector('[data-layer="analemma"]').setAttribute('transform','translate(18 0)');
 }
 
 function prepareCalendar(svg) {
@@ -30,9 +32,39 @@ function prepareCalendar(svg) {
   }
 }
 
+// The page fits the heading in one face. Recheck the two columns after
+// applying the print spacing and switching the coordinates to Inter.
+function fitSerifHeading(svg,calendar,display,body,tracking,stroke) {
+  const heading=svg.querySelector('[data-layer="heading"]');
+  const subtitles=[...heading.querySelectorAll('[data-subtitle]')];
+  if(!subtitles.length)return;
+  const coordinates=heading.querySelector('text:nth-child(2)');
+  const ctx=document.createElement('canvas').getContext('2d');
+  function measure(node,face,spacing){
+    const size=Number(node.getAttribute('font-size'));
+    ctx.font='400 '+size+'px '+face.family;
+    ctx.letterSpacing=spacing+'px';
+    return ctx.measureText(node.textContent).width+stroke;
+  }
+  const sharedRow=calendar && subtitles.length<=2;
+  const width=calendar ? 375 : 224;
+  const longest=Math.max(...subtitles.map(node=>measure(node,display,tracking)));
+  const limit=sharedRow ? 200 : width;
+  const scale=Math.min(1,limit/longest);
+  for(const node of subtitles){
+    node.setAttribute('font-size',Number(node.getAttribute('font-size'))*scale);
+  }
+  if(sharedRow){
+    const room=width-longest*scale-10;
+    const size=Number(coordinates.getAttribute('font-size'));
+    coordinates.style.fontSize=Math.min(size,size*room/measure(coordinates,body,.45))+'px';
+  }
+}
+
 // Keep the card's drawing scale and fitted lettering, shortening long samples
 // only after the full title has been measured.
-function couponArtwork(svg,display,typography) {
+function couponArtwork(svg,typography,subtitleTracking) {
+  const display=displayTypeface(typography);
   const heading=svg.querySelector('[data-layer="heading"]');
   const title=heading.querySelector('[data-title]');
   let subtitle=heading.querySelector('[data-subtitle]');
@@ -40,7 +72,8 @@ function couponArtwork(svg,display,typography) {
   function place(label,y,tracking){
     const size=label.style.getPropertyValue('--print-size');
     ctx.font='400 '+size+' '+display.family;
-    const fits=text=>ctx.measureText(text).width+tracking*text.length<=220;
+    ctx.letterSpacing=tracking+'px';
+    const fits=text=>ctx.measureText(text).width<=220;
     let text=label.textContent;
     if(!fits(text) && label===title && !label.hasAttribute('data-custom-title'))text=text.split('/')[0].trim();
     const letters=Array.from(text);
@@ -58,7 +91,7 @@ function couponArtwork(svg,display,typography) {
     subtitle.style.setProperty('--print-size',Math.min(24,15*typography.subtitleSize/100)+'px');
   }
   heading.append(subtitle);
-  place(subtitle,73,display.script?0:.2);
+  place(subtitle,73,subtitleTracking);
   const traces=Object.entries(styles).map(([key,stroke],i)=>{
     const x=16+Math.floor(i/3)*85, y=97+i%3*16;
     return `<path data-trace="${key}" d="M ${x} ${y} q 34 -10 68 0" fill="none" stroke="black" ${stroke}/>`;
@@ -82,8 +115,14 @@ async function artwork(svg, layout, typography=defaultTypography) {
   svg.querySelector('rect').remove();
   if(printCalendar)prepareCalendar(svg);
   else preparePrintLabels(svg);
-  const display=displayTypeface(typography), body=bodyTypeface(typography);
+  const display=displayTypeface(typography), body=printBodyTypeface(typography);
+  const serifTitle=typography.fontFamily==='serif';
+  const titleStroke=printStroke(serifTitle ? .65 : .35,typography);
+  // At card scale, a 1.1-unit outline adds about 0.33 mm to the hairlines.
+  const subtitleStroke=printStroke(serifTitle ? 1.1 : .55,typography);
+  const subtitleTracking=display.script ? 0 : serifTitle ? 1.15 : .2;
   const [fonts]=await Promise.all([embeddedFontCSS(typography),loadTypography(typography)]);
+  if(serifTitle && !coupon)fitSerifHeading(svg,printCalendar,display,body,subtitleTracking,subtitleStroke);
   const style = document.createElementNS(svg.namespaceURI, 'style');
   style.textContent = `
     ${fonts}
@@ -94,11 +133,11 @@ async function artwork(svg, layout, typography=defaultTypography) {
     [stroke-dasharray="1 2.5"] { stroke-dasharray: 8 4; stroke-width: 2.6 !important; }
     text { fill: black; stroke: black; stroke-width: ${printStroke(.65,typography)}; stroke-linejoin: round;
       font: 400 15px ${body.family}, sans-serif; letter-spacing: .45px; }
-    [data-layer="heading"] text:first-child:not([data-custom-title]) { font-size: var(--print-size); font-family: ${display.family}; letter-spacing: ${display.script?0:2}px; stroke-width: ${printStroke(.35,typography)}; }
+    [data-title] { font-size: var(--print-size); font-family: ${display.family}; letter-spacing: ${display.script?0:2}px; stroke-width: ${titleStroke}; }
+    [data-custom-title] { letter-spacing: 0; }
     [data-layer="heading"] text:nth-child(2) { font-size: ${body.mono?13:15}px; }
-    [data-custom-title], [data-subtitle], [data-event-detail] { font-family: ${display.family}; font-size: var(--print-size); letter-spacing: 0; }
-    [data-custom-title] { stroke-width: ${printStroke(.35,typography)}; }
-    [data-subtitle] { stroke-width: ${printStroke(.55,typography)}; letter-spacing: ${display.script?0:.2}px; }
+    [data-subtitle], [data-event-detail] { font-family: ${display.family}; font-size: var(--print-size); letter-spacing: 0; }
+    [data-subtitle] { stroke-width: ${subtitleStroke}; letter-spacing: ${subtitleTracking}px; }
     [data-layer="legend"] text { font-size: 14px; }
     [data-layer="legend"] > g text { font-size: 12.5px; }
     [data-layer="legend"] > text:first-child { font-size: 17px; }
@@ -124,12 +163,12 @@ async function artwork(svg, layout, typography=defaultTypography) {
       ctx.font='400 '+printSize+'px '+display.family;
       const tracking=!display.script && !label.hasAttribute('data-custom-title')?2:0;
       const width=ctx.measureText(label.textContent).width;
-      const room=450-tracking*Math.max(0,label.textContent.length-1)-printStroke(.35,typography);
+      const room=450-tracking*Math.max(0,label.textContent.length-1)-titleStroke;
       if(width>0)printSize=Math.min(printSize,printSize*room/width);
     }
     label.style.setProperty('--print-size', printSize+'px');
   }
-  if(coupon)couponArtwork(svg,display,typography);
+  if(coupon)couponArtwork(svg,typography,subtitleTracking);
   svg.prepend(style);
   const canvas = document.createElement('canvas');
   canvas.width = width * pixelsPerMM;

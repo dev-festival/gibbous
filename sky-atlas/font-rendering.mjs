@@ -1,4 +1,4 @@
-import {displayTypeface,bodyTypeface} from './typography.mjs';
+import {displayTypeface,bodyTypeface,printBodyTypeface} from './typography.mjs';
 
 const cache=new Map();
 function selectedFaces(typography) {
@@ -30,9 +30,10 @@ export async function loadTypography(typography) {
 }
 
 // A standalone SVG image cannot load external font resources. Embed each
-// selected face so the contour raster uses the same glyphs as the PDF.
+// face used by the raised artwork before rasterizing its contours.
 export async function embeddedFontCSS(typography) {
-  const entries=selectedFaces(typography).flatMap(face=>[
+  const faces=new Set([displayTypeface(typography),printBodyTypeface(typography)]);
+  const entries=[...faces].flatMap(face=>[
     [face.family,400,face.regular],[face.family,700,face.bold]
   ]);
   const rules=await Promise.all(entries.map(async([family,weight,file])=>

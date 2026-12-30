@@ -1,6 +1,6 @@
 import coast from './world.svg?raw';
 import {projectLatitude} from './terrain-map.mjs';
-import {defaultTypography,printStroke,bodyTypeface} from './typography.mjs';
+import {defaultTypography,printStroke,bodyTypeface,printBodyTypeface} from './typography.mjs';
 import {lunarDiskPath} from './wordmark.mjs';
 
 function backCanvas(width,height,resolution,mirrored){
@@ -104,7 +104,7 @@ export function mapArtwork(view, cardWidth, cardHeight, resolution, mirrored=tru
   ctx.lineWidth=.85;
   ctx.strokeRect(0,0,w,h);
   ctx.fillStyle='black';ctx.textAlign='center';
-  const family=bodyTypeface(typography).family;
+  const family=(mirrored?printBodyTypeface(typography):bodyTypeface(typography)).family;
   ctx.font='400 4.5px '+family+', sans-serif';
   ctx.lineWidth=printStroke(.18,typography);
   const coordinates=view.lat.toFixed(4)+'°  /  '+view.lon.toFixed(4)+'°';
