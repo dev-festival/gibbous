@@ -93,13 +93,17 @@
 .print-colors { grid-column:1/-1; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; border:0; border-top:1px solid var(--brand-border); margin:0; padding:12px 0 0; }
 .print-colors legend { font-size:14px; font-weight:600; padding-right:8px; }
 .print-colors label { font-size:12px; color:var(--brand-muted); }
-.print-colors label span { display:flex; align-items:center; gap:6px; margin-top:6px; border:1px solid var(--brand-border); border-radius:4px; padding:5px; background:var(--brand-paper); }
+.print-colors label span:has(input) { display:flex; align-items:center; gap:6px; margin-top:6px; border:1px solid var(--brand-border); border-radius:4px; padding:5px; background:var(--brand-paper); }
 .print-colors input { flex:0 0 34px; width:34px; height:30px; padding:0; border:0; margin:0; cursor:pointer; background:transparent; }
 .print-colors output { font:11px var(--font-mono); color:var(--brand-ink); }
 .print-colors label:has(input:disabled) { opacity:.5; }
 #printPreview { max-width:695px; margin:auto; }
 .model-options { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
 #modelDimensions { font:12px/1.5 var(--font-mono); color:var(--brand-muted); }
+#modelSnapshot { display:flex; align-items:center; gap:6px; padding:8px 10px; border:1px solid var(--brand-border); border-radius:4px; background:var(--brand-paper); font-size:12px; }
+#modelSnapshot:hover:not(:disabled) { background:var(--brand-linen); border-color:var(--brand-accent-dark); }
+#snapshotError { margin:0 0 10px; font-size:13px; }
+#snapshotError:empty { display:none; }
 #standToggle { display:flex; align-items:center; gap:8px; margin:0; min-height:32px; cursor:pointer; font-size:13px; }
 #standDetails { font:11px/1.5 var(--font-mono); color:var(--brand-muted); }
 #modelStand { appearance:none; width:36px; height:21px; margin:0; padding:2px; border:0; border-radius:12px; background:var(--brand-muted); cursor:pointer; }
@@ -216,6 +220,7 @@ html { overflow-x:hidden; }
 #controlsTray .model-light { gap:4px 8px; padding:10px 8px; }
 #controlsTray #print-card { padding:9px 0 0; gap:7px; }
 #controlsTray #print-card button { flex:1; min-height:37px; font-size:12px; padding:8px; }
+#controlsTray #print-card #magnetSet { flex-basis:100%; }
 #controlsTray #print-card small { flex-basis:100%; min-width:0; font-size:11px; }
 #controlsTray #print-status { font-size:12px; }
 #controlsTray .privacy { padding:15px 0; border:0; background:none; }

@@ -84,8 +84,27 @@ function projectSettings(slots){
   });
 }
 
-export function packageCard(parts,width,height,palette=defaultPalette,filaments={},title='Gibbous sky card',coupon) {
-  const names=parts.length===2 ? ['Card body','Sky Atlas'] : ['Card body','Event location','Sky Atlas'];
+export function packageCard(parts,width,height,palette=defaultPalette,filaments={},title='Gibbous sky card',coupon,magnet=false) {
+  const cards=[{parts,width,height,id:4,title}];
+  if(coupon)cards.push({...coupon,id:8,title:'Gibbous print coupon'});
+  return packageProject(cards,palette,filaments,title,magnet,Boolean(coupon));
+}
+
+export function packageMagnetSet(analemma,location,atlas,palette=defaultPalette,filaments={}) {
+  // Keep the left side free for the prime tower. Resource 9 holds the
+  // material table, so the third assembly starts with mesh 10.
+  const cards=[
+    {...analemma,id:4,title:'Gibbous analemma magnet',position:[64,90]},
+    {...location,id:8,title:'Gibbous location magnet',position:[116,77]},
+    {...atlas,id:13,title:'Gibbous atlas magnet',position:[116,129]}
+  ];
+  return packageProject(cards,palette,filaments,'Gibbous magnet set',true,false);
+}
+
+function packageProject(cards,palette,filaments,title,magnet,withStand) {
+  const {parts}=cards[0];
+  const names=magnet ? ['Card body','Artwork','Lettering and markers'] :
+    parts.length===2 ? ['Card body','Sky Atlas'] : ['Card body','Event location','Sky Atlas'];
   const colors=partColors(parts,palette);
   const keys=partKeys(parts);
   const materialNames=names.map((name,i)=>{
@@ -101,41 +120,41 @@ export function packageCard(parts,width,height,palette=defaultPalette,filaments=
     if(existing>=0)return existing+1;
     return slots.push({...filamentProfile(filament),color,spool:filament?.id});
   });
-  function cardPlate(card,id,title){
-    const position=[Math.max((256-card.width)/2,56),(256-card.height)/2];
+  const objectsOnBed=cards.map(card=>{
+    const position=card.position??[Math.max((256-card.width)/2,56),(256-card.height)/2];
     const meshes=card.parts.map((faces,i)=>({name:names[i],mesh:meshXML(faces),material:i}));
-    return {id,title,position,parts:meshes};
-  }
-  const plates=[cardPlate({parts,width,height},4,title)];
-  if(coupon){
+    return {id:card.id,title:card.title,position,parts:meshes};
+  });
+  if(withStand){
     const material=materialNames.length;
     materialNames.push(standFilament.name);
     colors.push(standFilament.color);
     slots.push({...filamentProfile({material:'PLA'}),color:standFilament.color});
     assignments.push(slots.length);
-    plates.push(cardPlate(coupon,8,'Gibbous print coupon'),toeStandPlate(material));
+    objectsOnBed.push(toeStandPlate(material));
   }
-  const objects=plates.map(plate=>{
+  const plates=withStand?objectsOnBed.map(object=>[object]):[objectsOnBed];
+  const objects=objectsOnBed.map(plate=>{
     const meshes=plate.parts.map(({name,mesh,material},i)=>`<object id="${plate.id-3+i}" type="model" name="${esc(name)}" pid="9" pindex="${material}">${mesh}</object>`);
     const components=plate.parts.map((_,i)=>`<component objectid="${plate.id-3+i}"/>`).join('');
     return meshes.join('')+`<object id="${plate.id}" type="model" name="${esc(plate.title)}"><components>${components}</components></object>`;
   });
   // Bambu Studio lays out 256 mm beds with a 20% gap between plates.
-  const items=plates.map(({id,position:[x,y]},i)=>`<item objectid="${id}" transform="1 0 0 0 1 0 0 0 1 ${307.2*i+x} ${y} 0"/>`);
+  const items=plates.flatMap((plate,i)=>plate.map(({id,position:[x,y]})=>`<item objectid="${id}" transform="1 0 0 0 1 0 0 0 1 ${307.2*i+x} ${y} 0"/>`));
   const model=`<model xmlns="${core}" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021" unit="millimeter" xml:lang="en-US">
     <metadata name="Title">${esc(title)}</metadata>
     <metadata name="Application">BambuStudio-${studioVersion}</metadata>
     <metadata name="BambuStudio:3mfVersion">1</metadata>
     <resources><basematerials id="9">${materialNames.map((name,i)=>`<base name="${esc(name)}" displaycolor="${colors[i]}FF"/>`).join('')}</basematerials>
     ${objects.join('')}</resources><build>${items.join('')}</build></model>`;
-  const assignmentsXML=plates.map(plate=>`<object id="${plate.id}"><metadata key="name" value="${esc(plate.title)}"/>
+  const assignmentsXML=objectsOnBed.map(plate=>`<object id="${plate.id}"><metadata key="name" value="${esc(plate.title)}"/>
     <metadata key="extruder" value="${assignments[plate.parts[0].material]}"/>
     ${plate.parts.map(({name,material},i)=>`<part id="${plate.id-3+i}" subtype="normal_part"><metadata key="name" value="${esc(name)}"/><metadata key="extruder" value="${assignments[material]}"/></part>`).join('')}
     </object>`);
   const plateXML=plates.map((plate,i)=>`<plate><metadata key="plater_id" value="${i+1}"/>
-    <metadata key="plater_name" value="${esc(plate.title)}"/><metadata key="locked" value="false"/>
-    <model_instance><metadata key="object_id" value="${plate.id}"/><metadata key="instance_id" value="0"/>
-    <metadata key="identify_id" value="${plate.id}"/></model_instance></plate>`);
+    <metadata key="plater_name" value="${esc(plate.length===1?plate[0].title:title)}"/><metadata key="locked" value="false"/>
+    ${plate.map(({id})=>`<model_instance><metadata key="object_id" value="${id}"/><metadata key="instance_id" value="0"/>
+    <metadata key="identify_id" value="${id}"/></model_instance>`).join('')}</plate>`);
   const settings=`<config>${assignmentsXML.join('')}${plateXML.join('')}</config>`;
   const files={
     '[Content_Types].xml':'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="'+modelType+'"/><Default Extension="config" ContentType="application/octet-stream"/></Types>',

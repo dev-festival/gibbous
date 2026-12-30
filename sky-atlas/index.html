@@ -62,7 +62,18 @@
 <section class="preview" aria-labelledby="reportTitle"><div class="preview-head"><div class="sr"><span id="kind">REFERENCE PREVIEW</span><h2 id="reportTitle">July 1987</h2></div><div class="atlas-tuners" id="atlasTuners" role="group" aria-label="Tune the atlas date and time"></div><div class="preview-actions"><button id="download" type="button" aria-label="Download PDF" title="Download PDF"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></svg></button><button id="openControls" class="controls-toggle" type="button" aria-controls="controlsTray" aria-expanded="false" aria-label="Open controls" title="Customize"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg></button></div></div>
 <div id="tuningStatus" class="tuning-status" role="status"></div><nav id="tabs" aria-label="Report pages"><button type="button" aria-current="page">Calendar</button><button type="button">Artist reference</button><button type="button">Source data</button><button type="button" id="mapTab">Map (back)</button><button type="button" id="printTab" disabled>3D print</button></nav>
 <div id="canvas"><div id="sheets"></div><div id="mapPreview" hidden><p id="mapStatus" role="status"></p><img id="mapImage" hidden alt="Location map as viewed from the back of the card"></div><section id="printPreview" hidden aria-label="Interactive 3D print preview">
-<div class="model-options"><span id="modelDimensions"></span><label id="standToggle"><input type="checkbox" id="modelStand" role="switch" aria-controls="modelCanvas" aria-describedby="standDetails">Show toe stand <span id="standDetails">135 mm · Clear PLA</span></label></div>
+<div class="model-options">
+  <span id="modelDimensions"></span>
+  <label id="standToggle"><input type="checkbox" id="modelStand" role="switch" aria-controls="modelCanvas" aria-describedby="standDetails">Show toe stand <span id="standDetails">135 mm · Clear PLA</span></label>
+  <button id="modelSnapshot" type="button" disabled title="Download the current view as a PNG, at least 2,000 pixels per side">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+      <path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/>
+      <circle cx="12" cy="13" r="4"/>
+    </svg>
+    Photo snapshot
+  </button>
+</div>
+<p id="snapshotError" role="status"></p>
 <div id="modelViewport"><p id="modelStatus" role="status">Preparing 3D print…</p><div id="modelCanvas"></div></div>
 <div class="model-hint">Drag to rotate · Right-drag or Shift-drag to pan · Scroll or pinch to zoom</div>
 </section></div><div class="caption"><span id="pageLabel">Calendar and legend</span><span id="pageCount">US Letter · 4 pages</span></div></section></div><p id="status" role="status" class="sr"></p></main>
@@ -78,7 +89,16 @@
   <div class="tray-content">
     <section id="displayControls" class="tray-section" aria-label="Print controls"><h3>Print controls</h3>
 
-      <div id="modelControls" hidden><div class="model-toolbar"><label>Card layout<select id="modelLayout"><option value="0">Calendar · 194 × 238 mm</option><option value="1">Artist reference · 150 × 238 mm</option><option value="coupon">Print coupon · 76 × 44 mm</option></select></label>
+      <div id="modelControls" hidden><div class="model-toolbar"><label>Card layout<select id="modelLayout">
+        <option value="0">Calendar · 194 × 238 mm</option>
+        <option value="1">Artist reference · 150 × 238 mm</option>
+        <option value="coupon">Print coupon · 76 × 44 mm</option>
+        <optgroup label="Magnets">
+          <option value="analemma">Analemma · 44 × 76 mm</option>
+          <option value="location">Event location · 76 × 44 mm</option>
+          <option value="atlas">Sky atlas · 76 × 50 mm</option>
+        </optgroup>
+      </select></label>
 <div class="model-views" aria-label="Model views"><button id="modelFront" type="button">Front</button><button id="modelBack" type="button">Back</button><button id="modelReset" type="button">Reset view</button></div></div>
 <div class="model-light">
 <label for="modelLightAngle">Light angle</label>
@@ -91,7 +111,13 @@
 <p id="modelElevationHint">5° grazing · 90° overhead</p>
 </div>
 </div>
-      <div class="tray-exports"><div id="print-card"><button type="button" id="3mf">Download map card 3MF</button><button type="button" id="stl">Download card STL</button><small id="cardInstructions">3MF &#183; Assign filaments to Card body, Event location and Sky Atlas in Bambu Studio. Print map-side down at 0.20 mm. STL &#183; Front only, change filament at layer 11.</small><span role="status" id="print-status"></span></div></div>
+      <div class="tray-exports"><div id="print-card">
+        <button type="button" id="3mf">Download map card 3MF</button>
+        <button type="button" id="stl">Download card STL</button>
+        <button type="button" id="magnetSet" hidden>Download all 3 magnets on one plate · 3MF</button>
+        <small id="cardInstructions">3MF &#183; Assign filaments to Card body, Event location and Sky Atlas in Bambu Studio. Print map-side down at 0.20 mm. STL &#183; Front only, change filament at layer 11.</small>
+        <span role="status" id="print-status"></span>
+      </div></div>
     </section>
     <form id="form" autocomplete="off"><h3>Event details</h3>
 <label>Event type<select id="eventType"><option>Birth</option><option>Wedding</option><option>Anniversary</option><option>Custom</option></select></label>
@@ -121,7 +147,7 @@
 <fieldset class="print-colors"><legend>Print filaments</legend>
 <div class="filament-slot"><label for="bodyColor">Card body<span><input id="bodyColor" type="color" value="#313c38"><output id="bodyHex">#313C38</output></span></label><button id="bodyFilament" class="filament-choice" type="button" aria-label="Choose card body filament"><strong id="bodyFilamentName">Choose filament</strong><small id="bodyFilamentDetails">Bambu or custom</small></button></div>
 <div class="filament-slot"><label for="chartColor">Chart<span><input id="chartColor" type="color" value="#f3ebd5"><output id="chartHex">#F3EBD5</output></span></label><button id="chartFilament" class="filament-choice" type="button" aria-label="Choose chart filament"><strong id="chartFilamentName">Choose filament</strong><small id="chartFilamentDetails">Bambu or custom</small></button></div>
-<div class="filament-slot"><label for="mapColor">Map<span><input id="mapColor" type="color" value="#78a69b"><output id="mapHex">#78A69B</output></span></label><button id="mapFilament" class="filament-choice" type="button" aria-label="Choose map filament"><strong id="mapFilamentName">Choose filament</strong><small id="mapFilamentDetails">Bambu or custom</small></button></div>
+<div class="filament-slot"><label for="mapColor"><span id="mapLabel">Map</span><span><input id="mapColor" type="color" value="#78a69b"><output id="mapHex">#78A69B</output></span></label><button id="mapFilament" class="filament-choice" type="button" aria-label="Choose map filament"><strong id="mapFilamentName">Choose filament</strong><small id="mapFilamentDetails">Bambu or custom</small></button></div>
 </fieldset></div></section>
     <div class="privacy"><span aria-hidden="true">◉</span><p>Report calculations run in your browser. MapTiler provides map tiles and online place search.</p></div>
   </div>

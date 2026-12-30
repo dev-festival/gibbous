@@ -58,10 +58,10 @@ function smoothRun(samples,x,y) {
   return path;
 }
 
-function eventTrace(days,key,x,y) {
-  let path='', dots='',run=[];
+export function traceGeometry(days,key,x,y) {
+  let path='', dots=[],run=[];
   function flush(){
-    if(run.length===1)dots+=circ(x(run[0].hour),y(run[0].day),0.8,ink);
+    if(run.length===1)dots.push([x(run[0].hour),y(run[0].day)]);
     if(run.length)path+=smoothRun(run,x,y);
     run=[];
   }
@@ -69,7 +69,7 @@ function eventTrace(days,key,x,y) {
     const events=row.events[key];
     if(events.length!==1){
       flush();
-      for(const ev of events)dots+=circ(x(ev.hour),y(row.day),0.8,ink);
+      for(const ev of events)dots.push([x(ev.hour),y(row.day)]);
       continue;
     }
     const ev=events[0], prev=run.at(-1);
@@ -93,15 +93,23 @@ function eventTrace(days,key,x,y) {
     run.push(ev);
   }
   flush();
+  return {path,dots};
+}
+function eventTrace(days,key,x,y) {
+  const trace=traceGeometry(days,key,x,y);
+  const path=trace.path, dots=trace.dots.map(([cx,cy])=>circ(cx,cy,0.8,ink)).join('');
   return `<path data-trace="${key}" d="${path}" stroke="${ink}" fill="none" ${styles[key]}/>`+dots;
 }
-export function phaseSymbol(x,y,r,lit,angle) {
+export function phasePath(x,y,r,lit,angle) {
   const sign=angle<180?1:-1, boundary=1-2*lit/100, pts=[];
   for(const side of [1,0]) for(let j=0;j<=32;j++){
     const a=-Math.PI/2+Math.PI*(side?j:32-j)/32;
     pts.push(point(x+sign*r*Math.cos(a)*(side?1:boundary),y+r*Math.sin(a)));
   }
-  return circ(x,y,r,ink)+`<path d="M ${pts.join(' L ')} Z" fill="white"/>`+circ(x,y,r,'none');
+  return 'M '+pts.join(' L ')+' Z';
+}
+export function phaseSymbol(x,y,r,lit,angle) {
+  return circ(x,y,r,ink)+`<path d="${phasePath(x,y,r,lit,angle)}" fill="white"/>`+circ(x,y,r,'none');
 }
 export function chartLegend(birthDay,shortMonth,isBirth=true,print=false) {
   const entries=[['Moonrise',line(0,0,30,0,styles.moonrise)],['Moonset',line(0,0,30,0,styles.moonset)],['Sunrise / sunset',line(0,0,30,0,styles.rise)],['Civil dawn / dusk',line(0,0,30,0,styles.dawn)],[isBirth?'Birth moment':'Event moment',cross(14,0,5)],['New moon',circ(14,0,4.5,ink)],['Lunar phase',phaseSymbol(5,0,4,0,0)+phaseSymbol(16,0,4,50,90)+phaseSymbol(27,0,4,100,180)]];
@@ -112,27 +120,41 @@ export function chartLegend(birthDay,shortMonth,isBirth=true,print=false) {
   if(print)return group('legend',key);
   return group('legend',key+txt(0,314,'SOLAR ANALEMMA',10,bold)+['Horizontal · equation of time','Vertical · solar declination',`Cross · ${shortMonth} ${birthDay} noon sample`].map((s,i)=>txt(0,336+i*17,s,9.5,`fill="${slate}"`)).join(''));
 }
+export const chartHours=[0,6,12,18,24];
+
+// The Artist Reference and its magnet detail share the same day ticks,
+// labeled rows and lunar samples, including the paired conjunction symbols.
+export function chartRows(r,sparse) {
+  const {days,birth,phases}=r;
+  const newMoons=phases.filter(p=>p.quarter===0);
+  const special=new Set([1,7,14,21,days.length,birth.day,...newMoons.map(p=>p.day)]);
+  const rows=days.map(({day,noon})=>{
+    const isNew=newMoons.some(p=>p.day===day);
+    const sample=isNew?{lit:0,angle:0}:birth.day===day?birth:noon;
+    const labeled=!sparse||special.has(day);
+    const phase=labeled||[4,10,17,25,28].includes(day)?sample:null;
+    return {day,major:special.has(day),labeled,phase,pair:isNew&&birth.day===day};
+  });
+  return {rows,newMoons};
+}
 export function chartPlot(r,{sparse=false,typography=defaultTypography,print=false}={}) {
-  const {days,birth,phases}=r, last=days.length;
+  const {days,birth}=r, last=days.length;
   const body=bodyTypeface(typography);
   const mono='font-family="'+body.family+'"';
   const left=print?82:62, top=print?160:140, height=print?506:549;
   const x=h=>left+h*275/24, y=d=>top+(d-1)*height/(last-1);
-  const newMoons=phases.filter(p=>p.quarter===0);
-  const special=new Set([1,7,14,21,last,birth.day,...newMoons.map(p=>p.day)]);
+  const {rows,newMoons}=chartRows(r,sparse);
   let axes='',labels='',icons='',markers='',traces='';
-  for(const h of [0,6,12,18,24]){
+  for(const h of chartHours){
     axes+=line(x(h),top-5,x(h),top+height+6,`style="stroke:${h%24?grid:slate};stroke-width:.7"`);
     labels+=txt(x(h),top-(print?12:15),pad(h),9,mono+' '+center);
   }
-  for(const row of days){
-    const d=row.day, yy=y(d), isNew=newMoons.some(p=>p.day===d);
+  for(const {day,major,labeled,phase,pair} of rows){
+    const yy=y(day);
     axes+=line(left-3,yy,left+3,yy,`style="stroke:${slate};stroke-width:.6"`);
-    if(special.has(d)) axes+=line(left,yy,x(24),yy,`style="stroke:${grid};stroke-width:.7"`);
-    if(!sparse||special.has(d)) labels+=txt(left-12,yy+3,pad(d),8.5,mono+' text-anchor="end"');
-    const phase=isNew?{lit:0,angle:0}:birth.day===d?birth:row.noon;
-    if(phase&&(!sparse||special.has(d)||[4,10,17,25,28].includes(d))){
-      const pair=isNew&&birth.day===d;
+    if(major) axes+=line(left,yy,x(24),yy,`style="stroke:${grid};stroke-width:.7"`);
+    if(labeled) labels+=txt(left-12,yy+3,pad(day),8.5,mono+' text-anchor="end"');
+    if(phase){
       icons+=phaseSymbol(left-(print&&pair?54:44),yy,5.4,phase.lit,phase.angle);
       if(pair) icons+=phaseSymbol(left-(print?40:29),yy,4,birth.lit,birth.angle);
     }

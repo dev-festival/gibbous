@@ -237,7 +237,10 @@ export function createFilamentPicker(onChange) {
     }
     use(filament);
   };
-  function setMapEnabled(enabled){
+  function setMapEnabled(enabled,magnet=false){
+    partNames.map=magnet?'Artwork':'Map';
+    el('mapLabel').textContent=partNames.map;
+    el('mapFilament').setAttribute('aria-label','Choose '+partNames.map.toLowerCase()+' filament');
     el('mapColor').disabled=!enabled;
     el('mapFilament').disabled=!enabled;
   }

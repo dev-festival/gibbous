@@ -111,6 +111,22 @@ export function createPrintViewer(host,lightAngle=315,lightElevation=25) {
     if(host.clientWidth && host.clientHeight)renderer.render(scene,camera);
   }
   controls.addEventListener('change',render);
+  function snapshot(){
+    const {width,height}=renderer.getSize(new THREE.Vector2());
+    const pixelRatio=renderer.getPixelRatio();
+    const scale=2000/Math.min(width,height);
+    try{
+      renderer.setDrawingBufferSize(Math.round(width*scale),Math.round(height*scale),1);
+      renderer.render(scene,camera);
+      // toBlob captures the frame immediately and encodes it asynchronously.
+      return new Promise((resolve,reject)=>{
+        canvas.toBlob(blob=>blob ? resolve(blob) : reject(new Error('PNG encoding failed.')),'image/png');
+      });
+    }finally{
+      renderer.setDrawingBufferSize(width,height,pixelRatio);
+      render();
+    }
+  }
   function setLighting(degrees,elevationDegrees){
     const angle=THREE.MathUtils.degToRad(degrees);
     const elevation=THREE.MathUtils.degToRad(elevationDegrees);
@@ -276,5 +292,5 @@ export function createPrintViewer(host,lightAngle=315,lightElevation=25) {
     setStandVisible(showStand);
     resize();
   }
-  return {setModel,setMaterials,setView,setLighting,setStandVisible};
+  return {setModel,setMaterials,setView,setLighting,setStandVisible,snapshot};
 }

@@ -3,7 +3,7 @@ import {projectLatitude} from './terrain-map.mjs';
 import {defaultTypography,printStroke,bodyTypeface,printBodyTypeface} from './typography.mjs';
 import {lunarDiskPath} from './wordmark.mjs';
 
-function backCanvas(width,height,resolution,mirrored){
+export function printCanvas(width,height,resolution,mirrored=false){
   const canvas=document.createElement('canvas');
   canvas.width=width*resolution;
   canvas.height=height*resolution;
@@ -35,28 +35,15 @@ function drawBrand(ctx,width,height){
 }
 
 export function brandArtwork(width,height,resolution){
-  const canvas=backCanvas(width,height,resolution,true);
+  const canvas=printCanvas(width,height,resolution,true);
   drawBrand(canvas.getContext('2d'),width,height);
   return canvas;
 }
 
-// Draw in millimeters as seen from the back, mirrored once onto the build plate.
-export function mapArtwork(view, cardWidth, cardHeight, resolution, mirrored=true, typography=defaultTypography, coupon) {
-  const canvas=backCanvas(coupon?.width??cardWidth,coupon?.height??cardHeight,resolution,mirrored);
-  const ctx=canvas.getContext('2d');
-  if(!mirrored)drawBrand(ctx,cardWidth,cardHeight);
-  const scale=Math.min((cardWidth-18)/view.width,(cardHeight-58)/view.height);
+export function drawGeography(ctx,view,scale){
   const w=view.width*scale,h=view.height*scale;
-  const px=(view.pin.x-view.x)*scale, py=(view.pin.y-view.y)*scale;
-  if(coupon)ctx.translate(coupon.width/2-px,(coupon.height-14)/2-py);
-  else ctx.translate((cardWidth-w)/2,(cardHeight-h)/2-19);
   ctx.lineJoin='round';
   ctx.lineCap='round';
-  ctx.save();
-  ctx.beginPath();
-  if(coupon)ctx.rect(px-coupon.width/2,py-(coupon.height-14)/2,coupon.width,coupon.height-14);
-  else ctx.rect(0,0,w,h);
-  ctx.clip();
   if (view.features===null) {
     ctx.save();
     ctx.scale(scale,scale);
@@ -96,6 +83,24 @@ export function mapArtwork(view, cardWidth, cardHeight, resolution, mirrored=tru
   }
   ctx.lineWidth=.55;
   ctx.setLineDash([2,1.6]);ctx.stroke();ctx.setLineDash([]);
+}
+
+// Draw in millimeters as seen from the back, mirrored once onto the build plate.
+export function mapArtwork(view, cardWidth, cardHeight, resolution, mirrored=true, typography=defaultTypography, coupon) {
+  const canvas=printCanvas(coupon?.width??cardWidth,coupon?.height??cardHeight,resolution,mirrored);
+  const ctx=canvas.getContext('2d');
+  if(!mirrored)drawBrand(ctx,cardWidth,cardHeight);
+  const scale=Math.min((cardWidth-18)/view.width,(cardHeight-58)/view.height);
+  const w=view.width*scale,h=view.height*scale;
+  const px=(view.pin.x-view.x)*scale, py=(view.pin.y-view.y)*scale;
+  if(coupon)ctx.translate(coupon.width/2-px,(coupon.height-14)/2-py);
+  else ctx.translate((cardWidth-w)/2,(cardHeight-h)/2-19);
+  ctx.save();
+  ctx.beginPath();
+  if(coupon)ctx.rect(px-coupon.width/2,py-(coupon.height-14)/2,coupon.width,coupon.height-14);
+  else ctx.rect(0,0,w,h);
+  ctx.clip();
+  drawGeography(ctx,view,scale);
   for(const [r,color] of [[3.6,'white'],[2.7,'black'],[1.25,'white']]) {
     ctx.beginPath();ctx.arc(px,py,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
   }

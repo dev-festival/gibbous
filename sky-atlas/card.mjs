@@ -4,8 +4,10 @@ import {defaultTypography,printStroke,displayTypeface,printBodyTypeface} from '.
 import {embeddedFontCSS,loadTypography} from './font-rendering.mjs';
 import {line,phaseSymbol,styles,txt} from './geometry.mjs';
 import {brandArtwork,mapArtwork} from './print-map.mjs';
+import {isMagnet,magnetArtwork} from './magnets.mjs';
 
 const base = 2, top = 2.6, pixelsPerMM = 8;
+const magnetArtTop = 2.2, magnetInset = 1.8, magnetRim = 4;
 
 function preparePrintLabels(svg) {
   const title = svg.querySelector('[data-layer="heading"] text');
@@ -104,7 +106,13 @@ function couponArtwork(svg,typography,subtitleTracking) {
 
 // Canvas coordinates have their origin at the upper left. The STL is face up
 // and reads from the same side as the screen preview.
-async function artwork(svg, layout, typography=defaultTypography) {
+async function artwork(source, layout, typography=defaultTypography, view) {
+  if(isMagnet(layout)){
+    await loadTypography(typography);
+    const {art,relief}=magnetArtwork(source,layout,view,typography,pixelsPerMM);
+    return {width:art.width/pixelsPerMM,height:art.height/pixelsPerMM,art,relief};
+  }
+  const svg=source;
   const coupon=layout==='coupon', artist=layout===true;
   const printCalendar=!coupon&&!artist;
   const width = coupon ? 76 : artist ? 150 : 194, height = coupon ? 44 : 238;
@@ -186,19 +194,22 @@ async function artwork(svg, layout, typography=defaultTypography) {
   return {width,height,polys:canvasContours(canvas)};
 }
 
-function canvasContours(canvas) {
+function canvasMask(canvas,rim) {
   const ctx=canvas.getContext('2d');
   const rgba = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
   const mask = new Uint8Array(canvas.width * canvas.height);
   // Keep a continuous rim even for unusually long custom event names.
-  for (let y = 16; y < canvas.height - 16; y++) {
-    for (let x = 16; x < canvas.width - 16; x++) {
+  for (let y = rim; y < canvas.height - rim; y++) {
+    for (let x = rim; x < canvas.width - rim; x++) {
       const i = y * canvas.width + x;
       mask[i] = 255 - rgba[i * 4];
     }
   }
-  const polys = contours().size([canvas.width, canvas.height]).contour(mask, 127.5).coordinates;
-  return polys;
+  return mask;
+}
+
+function canvasContours(canvas) {
+  return contours().size([canvas.width,canvas.height]).contour(canvasMask(canvas,16),127.5).coordinates;
 }
 
 function inside([x,y], ring) {
@@ -210,9 +221,37 @@ function inside([x,y], ring) {
   return hit;
 }
 
-function surfaceMeshes({width,height},layers,low,high,split) {
+// Earcut can merge collinear edges when it joins a hole to the outer ring.
+// Split the resulting long triangle edge so the cap meets every wall vertex.
+function matchCapEdges(points,mesh,expected) {
+  if(mesh.length===expected*3)return;
+  const boundary=new Map();
+  for(let i=0;i<mesh.length;i+=3){
+    for(let j=0;j<3;j++){
+      const a=mesh[i+j],b=mesh[i+(j+1)%3];
+      if(!boundary.delete(b+','+a))boundary.set(a+','+b,[i,j]);
+    }
+  }
+  const vertices=new Set([...boundary.keys()].flatMap(key=>key.split(',').map(Number)));
+  for(const [i,j] of boundary.values()){
+    const a=mesh[i+j],b=mesh[i+(j+1)%3],c=mesh[i+(j+2)%3];
+    const [x,y]=points[a],dx=points[b][0]-x,dy=points[b][1]-y;
+    const between=[...vertices].filter(k=>{
+      const u=points[k][0]-x,v=points[k][1]-y;
+      return u*dy===v*dx && u*dx+v*dy>0 && u*dx+v*dy<dx*dx+dy*dy;
+    });
+    if(!between.length)continue;
+    between.sort((p,q)=>(points[p][0]-points[q][0])*dx+(points[p][1]-points[q][1])*dy);
+    mesh[i+(j+1)%3]=between[0];
+    between.push(b);
+    for(let k=1;k<between.length;k++)mesh.push(between[k-1],between[k],c);
+  }
+}
+
+function surfaceMeshes({width,height},layers,low,high,split,partition=false) {
   const plate = [[0,0],[width,0],[width,height],[0,height]];
   const fieldSurface=[];
+  const rim=[];
   let faces;
   const recesses = [], outlines = [];
   function cap(rings,z,up) {
@@ -220,6 +259,7 @@ function surfaceMeshes({width,height},layers,low,high,split) {
     let offset = rings[0].length;
     for (const ring of rings.slice(1)) { holes.push(offset); offset += ring.length; }
     const mesh = earcut(points.flat(),holes);
+    if(partition)matchCapEdges(points,mesh,points.length+holes.length*2-2);
     for (let i=0; i<mesh.length; i+=3) {
       const order = up ? [i,i+1,i+2] : [i,i+2,i+1];
       faces.push(order.map(k=>[...points[mesh[k]],z]));
@@ -231,21 +271,37 @@ function surfaceMeshes({width,height},layers,low,high,split) {
       faces.push([[x,y,lo],[u,v,lo],[u,v,hi]], [[x,y,lo],[u,v,hi],[x,y,hi]]);
     });
   }
-  function buildLayer(polys){
+  function buildLayer(polys,index){
     faces=[];
+    const layerTop=partition?high[index]:high;
     for (const poly of polys) {
       const rings = poly.map(closed=>{
         // Snap to a binary grid before triangulation so STL float32 vertices
         // and collinearity tests use exactly the same coordinates.
-        const raw = closed.slice(0,-1).map(p=>p.map(n=>Math.round(n*1024)/1024));
+        const raw = closed.slice(0,-1).map(p=>p.map(n=>Math.round(n*1024)/1024))
+          .filter(([x,y],i,points)=>{
+            const [a,b]=points[(i+points.length-1)%points.length];
+            return x!==a || y!==b;
+          });
         return raw.filter(([x,y],i)=>{
           const a=raw[(i+raw.length-1)%raw.length], b=raw[(i+1)%raw.length];
           return (x-a[0])*(b[1]-y)!==(y-a[1])*(b[0]-x);
         }).map(([x,y])=>[x/pixelsPerMM,height-y/pixelsPerMM]);
       });
-      cap(rings,high,true);
-      rings.forEach(r=>walls(r,low,high));
-      if(split) cap(rings,low,false);
+      cap(rings,layerTop,true);
+      if(layerTop>low)rings.forEach(r=>walls(r,low,layerTop));
+      if(split && (!partition || index===0)) cap(rings,low,false);
+      if(partition){
+        // The two colors meet along the same rectangular perimeter.
+        const outer=rings[0];
+        outer.forEach((a,i)=>{
+          const b=outer[(i+1)%outer.length];
+          const side=a[0]===b[0] && (a[0]===0 || a[0]===width);
+          const end=a[1]===b[1] && (a[1]===0 || a[1]===height);
+          if(side||end)rim.push([a,b]);
+        });
+        continue;
+      }
       outlines.push(rings[0]);
       for (const hole of rings.slice(1)) {
         const xs=hole.map(p=>p[0]), ys=hole.map(p=>p[1]);
@@ -255,6 +311,7 @@ function surfaceMeshes({width,height},layers,low,high,split) {
     return faces;
   }
   const raised=layers.map(buildLayer);
+  if(partition)return {raised,rim};
   // Assign islands to the innermost surrounding recess (e.g. text counters
   // or chart marks enclosed by intersecting traces).
   recesses.sort((a,b)=>(a.right-a.left)*(a.upper-a.bottom)-(b.right-b.left)*(b.upper-b.bottom));
@@ -270,13 +327,72 @@ function surfaceMeshes({width,height},layers,low,high,split) {
   return {raised,fieldSurface};
 }
 
-export async function cardSTL(svg, layout, typography=defaultTypography) {
-  const front=await artwork(svg,layout,typography);
+function resolveDiagonals(mask,width,height) {
+  // Resolve diagonal contacts once for both colors. Otherwise marching
+  // squares would cut a different corner for each material.
+  for(let y=1;y<height;y++){
+    for(let x=1;x<width;x++){
+      const i=y*width+x;
+      if((mask[i]>=128)===(mask[i-width-1]>=128) && (mask[i-1]>=128)===(mask[i-width]>=128)
+        && (mask[i]>=128)!==(mask[i-1]>=128)){
+        mask[i]=mask[i-1];
+      }
+    }
+  }
+}
+
+function surfacePartition({art,relief},split) {
+  const {width,height}=art;
+  const mask=canvasMask(art,0);
+  const gold=canvasMask(relief,magnetRim);
+  resolveDiagonals(gold,width,height);
+  // Leave a pixel of clearance where the lettering crosses the artwork.
+  for(let i=0;i<gold.length;i++){
+    if(!gold[i])continue;
+    for(let dy=-1;dy<=1;dy++){
+      const start=i+dy*width-1;
+      mask.fill(0,start,start+3);
+    }
+  }
+  resolveDiagonals(mask,width,height);
+  const trace=contours().size([width,height]);
+  const edge=(n,size)=>n<=.5?0:n>=size-.5?size:n;
+  const field=mask.map((v,i)=>255-(split?v:Math.max(v,gold[i])));
+  return [mask,field,gold].map(values=>trace.contour(values,127.5).coordinates.map(poly=>
+    poly.map(ring=>ring.map(([x,y])=>[edge(x,width),edge(y,height)]))));
+}
+
+function magnetParts(front,split) {
   const {width,height}=front;
-  const {raised:[chart],fieldSurface}=surfaceMeshes(front,[front.polys],base,top,false);
-  const {body}=backSurface(width,height,null,layout,typography,false);
-  // A single-material STL leaves the logo recessed instead of filling the pocket.
-  const faces=chart.concat(fieldSurface,body);
+  const inset=split?magnetInset:base;
+  const [artPolys,bodyPolys,reliefPolys]=surfacePartition(front,split);
+  const {raised:[art,body],rim}=surfaceMeshes(front,[artPolys,bodyPolys],inset,[magnetArtTop,base],split,true);
+  const {raised:[relief]}=surfaceMeshes(front,[reliefPolys],base,top,split);
+  // Extend the perimeter of both colors down to the flat back. The
+  // underside of the artwork forms the ceiling of its pocket in the body.
+  const center=[width/2,height/2,0];
+  for(const [a,b,c] of art){
+    if(a[2]===inset && b[2]===inset && c[2]===inset)body.push([c,b,a]);
+  }
+  for(const [p,q] of rim){
+    const a=[...p,inset],b=[...q,inset];
+    const u=[a[0],a[1],0],v=[b[0],b[1],0];
+    body.push([u,v,b],[u,b,a],[v,u,center]);
+  }
+  return [body,art,relief];
+}
+
+export async function cardSTL(source, layout, typography=defaultTypography, view) {
+  const front=await artwork(source,layout,typography,view);
+  let faces;
+  if(front.art)faces=magnetParts(front,false).flat();
+  else{
+    const {width,height}=front;
+    const {raised:[chart],fieldSurface}=surfaceMeshes(front,[front.polys],base,top,false);
+    const {body}=backSurface(width,height,null,layout,typography,false);
+    // A single-material STL leaves the logo recessed instead of filling the pocket.
+    faces=chart.concat(fieldSurface,body);
+  }
   const bytes = new ArrayBuffer(84+50*faces.length), out=new DataView(bytes);
   out.setUint32(80,faces.length,true);
   faces.forEach(([a,b,c],i)=>{
@@ -319,20 +435,25 @@ function backSurface(width,height,view,layout,typography,split){
   return {body,brand:raised[0],map:raised[1]};
 }
 
-export async function cardModel(svg,layout,view,typography=defaultTypography) {
-  const front=await artwork(svg,layout,typography);
+export async function cardModel(source,layout,view,typography=defaultTypography) {
+  const front=await artwork(source,layout,typography,view);
   const {width,height}=front;
+  if(front.art)return {parts:magnetParts(front,true),width,height};
   const {raised:[chart]}=surfaceMeshes(front,[front.polys],base,top,true);
   const {body,brand,map}=backSurface(width,height,view,layout,typography,true);
   const artworkPart=chart.concat(brand);
   return {parts:map?[body,map,artworkPart]:[body,artworkPart],width,height};
 }
 
-export async function card3MF(svg,layout,view,palette,typography=defaultTypography) {
-  const coupon=layout==='coupon';
+export function printTitle(layout) {
+  if(isMagnet(layout))return 'Gibbous '+layout+' magnet';
+  if(layout==='coupon')return 'Gibbous print coupon';
+}
+
+export async function card3MF(source,layout,view,palette,typography=defaultTypography) {
   const [{parts,width,height},{packageCard},sample]=await Promise.all([
-    cardModel(svg,layout,view,typography),import('./three-mf.mjs'),
-    coupon?null:cardModel(svg.cloneNode(true),'coupon',view,typography)
+    cardModel(source,layout,view,typography),import('./three-mf.mjs'),
+    typeof layout==='boolean'?cardModel(source.cloneNode(true),'coupon',view,typography):null
   ]);
-  return packageCard(parts,width,height,palette,{},coupon?'Gibbous print coupon':undefined,sample);
+  return packageCard(parts,width,height,palette,{},printTitle(layout),sample,isMagnet(layout));
 }

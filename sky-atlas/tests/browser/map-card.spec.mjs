@@ -100,3 +100,46 @@ test('standalone coupon retains a single plate',async({page})=>{
   expect(strFromU8(files['Metadata/model_settings.config']).match(/<plate>/g)).toHaveLength(1);
   expect(strFromU8(files['3D/3dmodel.model'])).not.toContain('toe stand');
 });
+
+test('a personalized magnet set shares one plate and three filament slots',async({page})=>{
+  await page.route('https://api.maptiler.com/**',route=>route.abort());
+  await page.goto('/');
+  await page.getByRole('button',{name:'Open controls',exact:true}).click();
+  await tuneDateTime(page,'2004-02-29','23:59');
+  await page.getByLabel('Title',{exact:true}).fill('Our first night');
+  await page.getByLabel('Include location map in PDF and 3MF').uncheck();
+  await page.getByRole('button',{name:'Generate report'}).click();
+  await page.getByRole('button',{name:'3D print',exact:true}).click();
+  const set=page.getByRole('button',{name:'Download all 3 magnets on one plate · 3MF'});
+  await expect(set).toBeHidden();
+  await page.getByLabel('Card layout').selectOption('atlas');
+  await page.locator('#mapColor').fill('#6c998e');
+  const pending=page.waitForEvent('download');
+  await set.click();
+  const download=await pending;
+  expect(download.suggestedFilename()).toBe('Gibbous-2004-02-29-Magnet-Set.3mf');
+  const files=unzipSync(readFileSync(await download.path()));
+  const model=strFromU8(files['3D/3dmodel.model']);
+  const settings=strFromU8(files['Metadata/model_settings.config']);
+  const project=JSON.parse(strFromU8(files['Metadata/project_settings.config']));
+  expect(settings.match(/<plate>/g)).toHaveLength(1);
+  expect(settings.match(/<model_instance>/g)).toHaveLength(3);
+  expect(model.match(/<item objectid=/g)).toHaveLength(3);
+  expect(model.match(/<component objectid=/g)).toHaveLength(9);
+  expect(project.filament_colour).toEqual(['#313C38','#6C998E','#F3EBD5']);
+  for(const name of ['analemma','location','atlas']){
+    expect(model).toContain('name="Gibbous '+name+' magnet"');
+  }
+  for(const [name,heights] of [['Artwork',[1.8,2.2]],['Lettering and markers',[2,2.6]]]){
+    const meshes=model.split('name="'+name+'" pid=').slice(1);
+    expect(meshes).toHaveLength(3);
+    for(const mesh of meshes){
+      const vertices=mesh.split('</mesh>')[0].matchAll(/<vertex [^>]+ z="([^"]+)"/g);
+      expect(new Set(Array.from(vertices,m=>Number(m[1])))).toEqual(new Set(heights));
+    }
+  }
+  for(const slot of [1,2,3]){
+    const assigned=settings.match(new RegExp('<part [^>]+><metadata [^>]+/><metadata key="extruder" value="'+slot+'"/>','g'));
+    expect(assigned).toHaveLength(3);
+  }
+});
