@@ -161,13 +161,7 @@ async function artwork(source, layout, typography=defaultTypography, view) {
   style.textContent = `
     ${fonts}
     line, :where(path[stroke]), circle { stroke: black !important; stroke-width: 1.7 !important; }
-    ${artist ? `
-      [data-marker="birth"], [data-marker="fixed-noon"] {
-        transform-box: fill-box;
-        transform-origin: center;
-        transform: scale(1.125);
-      }
-    ` : ''}
+    [data-marker="birth"] path, [data-marker="fixed-noon"] path { stroke-width: 2.4 !important; }
     [data-trace="moonrise"], [data-layer="legend"] g:first-of-type line { stroke-width: 3 !important; }
     /* One drawing unit is about 0.295 mm on either card. Match the
        twilight key and traces with 2.35 mm runs and a 0.77 mm width. */

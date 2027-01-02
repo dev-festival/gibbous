@@ -1,21 +1,13 @@
-import {chartKey,phasePath} from './geometry.mjs';
+import {chartKey,diamondPath,phasePath} from './geometry.mjs';
 import {drawBrand,printCanvas} from './print-map.mjs';
 import {printBodyTypeface,printStroke} from './typography.mjs';
-
-function cross(ctx,x,y,r){
-  ctx.beginPath();
-  ctx.moveTo(x-r,y);
-  ctx.lineTo(x+r,y);
-  ctx.moveTo(x,y-r);
-  ctx.lineTo(x,y+r);
-  ctx.stroke();
-}
 
 function symbol(ctx,id,x,y){
   ctx.save();
   ctx.lineWidth=.55;
   if(id==='birth'){
-    cross(ctx,x,y,2.5);
+    ctx.lineWidth=.7;
+    ctx.stroke(new Path2D(diamondPath(x,y,2.65)));
   }else if(id==='new-moon'){
     ctx.beginPath();
     ctx.arc(x,y,1.65,0,2*Math.PI);
@@ -81,7 +73,7 @@ export function artistBack(typography,resolution,mirrored=false){
   const notes=[
     'Horizontal - equation of time',
     'Vertical - solar declination',
-    'Cross - event noon sample'
+    'Diamond - event noon sample'
   ];
   notes.forEach((text,i)=>label(text,center,149+i*10,bodySize));
   ctx.textAlign='left';

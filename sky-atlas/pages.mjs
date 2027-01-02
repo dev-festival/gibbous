@@ -9,7 +9,7 @@ function footer(i,total){
   return line(67,863,675,863,'style="stroke:#c7ced3;stroke-width:.7"')+txt(67,886,name,9.5,`fill="${slate}"`)+txt(675,886,pad(i+1)+' / '+pad(total),9,mono+' text-anchor="end"');
 }
 function artistReference(r,typography) {
-  const chart=chartGeometry(r,{sparse:true,typography});
+  const chart=chartGeometry(r,{sparse:true,typography,artist:true});
   const display=displayTypeface(typography);
   return `<g transform="translate(145 60)" data-event-time="${eventDateTime(r)}" data-lit="${r.birth.lit}" data-angle="${r.birth.angle}">${Object.values(chart.layers).join('')}</g>`+
     fitText(145,810,eventDetail(r.input),11,466,bold+' data-event-detail="true" font-family="'+display.family+'"',display);
