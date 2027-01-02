@@ -4,11 +4,10 @@ import {defaultTypography,printStroke,displayTypeface,bodyTypeface} from './typo
 
 // The Letter page and the printable card share a 654 × 804 drawing area.
 export function calendarArtwork(report,typography=defaultTypography) {
-  const {birth,input,year,standard,monthName}=report;
-  const month=monthName.slice(0,3);
+  const {birth,input,year,standard}=report;
   const plot=chartPlot(report,{print:true,typography});
   const solar=solarPlot(report,seasonalDates(year,standard));
-  const legend=chartLegend(birth.day,month,(input.eventType??'Birth')==='Birth',true);
+  const legend=chartLegend({print:true});
   const date=local(birth.ms,input.zone).format('DD MMM  ·  HH:mm z').toUpperCase();
   const horizon=b=>b.alt>=0?'above':'below';
   const detail=eventDetail(input);
@@ -18,7 +17,7 @@ export function calendarArtwork(report,typography=defaultTypography) {
     txt(524,37,'SOLAR ANALEMMA',16)+txt(524,61,noonLabel(report),13)+
     txt(524,311,'Horizontal · Equation of time',13)+
     txt(524,331,'Vertical · Solar declination',13)+
-    txt(524,351,'Cross · '+month+' '+birth.day+' noon sample',13)+
+    txt(524,351,'Diamond · event noon sample',13)+
     txt(524,371,'Dots · Equinoxes / solstices',13)+'</g>'+solar+
     line(424,395,624,395)+'<g transform="translate(438 427)">'+legend+'</g>'+
     line(24,690,630,690)+

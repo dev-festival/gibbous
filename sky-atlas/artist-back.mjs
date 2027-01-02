@@ -55,7 +55,7 @@ export function artistBack(typography,resolution,mirrored=false){
   }
   const center=75;
   const bodySize=face.mono?4.7:5.3;
-  const entries=chartKey(false);
+  const entries=chartKey();
   // Center the key as a unit so all seven symbols share a common axis.
   setType(bodySize,400);
   const labelWidth=Math.max(...entries.map(([,name])=>ctx.measureText(name).width));

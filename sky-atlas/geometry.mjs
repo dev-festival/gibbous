@@ -8,13 +8,12 @@ export const mono='font-family="monospace"';
 export const center='text-anchor="middle"';
 export const bold='font-weight="bold"';
 const circ=(x,y,r,fill)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${ink}" stroke-width="1"/>`;
-const cross=(x,y,r)=>line(x-r,y,x+r,y)+line(x,y-r,x,y+r);
 export function diamondPath(x,y,r) {
   return `M ${x} ${y-r} L ${x+r} ${y} L ${x} ${y+r} L ${x-r} ${y} Z`;
 }
 // Knock out the grid and traces inside the outline so the marker stays hollow.
-function diamond(x,y,r=9) {
-  return `<path d="${diamondPath(x,y,r)}" fill="white" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round"/>`;
+export function diamond(x,y,r=9) {
+  return `<path data-diamond="true" d="${diamondPath(x,y,r)}" fill="white" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round"/>`;
 }
 const group=(id,body)=>`<g data-layer="${id}">${body}</g>`;
 const point=(x,y)=>num(x)+' '+num(y);
@@ -121,25 +120,24 @@ export function phasePath(x,y,r,lit,angle) {
 export function phaseSymbol(x,y,r,lit,angle) {
   return circ(x,y,r,ink)+`<path d="${phasePath(x,y,r,lit,angle)}" fill="white"/>`+circ(x,y,r,'none');
 }
-export function chartKey(isBirth) {
+export function chartKey() {
   return [
     ['moonrise','Moonrise'],['moonset','Moonset'],['rise','Sunrise / sunset'],['dawn','Civil dawn / dusk'],
-    ['birth',isBirth?'Birth moment':'Event moment'],['new-moon','New moon'],['phase','Lunar phase']
+    ['birth','Event moment'],['new-moon','New moon'],['phase','Lunar phase']
   ];
 }
-export function chartLegend(birthDay,shortMonth,isBirth=true,print=false,artist=false) {
+export function chartLegend({print=false}={}) {
   const symbols={
-    birth:artist?diamond(14,0,5):cross(14,0,5),'new-moon':circ(14,0,4.5,ink),
+    birth:diamond(14,0,print?9:5),'new-moon':circ(14,0,4.5,ink),
     phase:phaseSymbol(5,0,4,0,0)+phaseSymbol(16,0,4,50,90)+phaseSymbol(27,0,4,100,180)
   };
-  const key=txt(0,0,'CHART KEY',14,bold)+chartKey(isBirth && !artist).map(([id,name],i)=>{
+  const key=txt(0,0,'CHART KEY',14,bold)+chartKey().map(([id,name],i)=>{
     const icon=symbols[id]??line(0,0,30,0,styles[id]);
     const y=print?35+i*33:32+i*38.5;
     return `<g transform="translate(0 ${y})">${icon}${txt(print?45:41,print?5:3,name,10.5)}</g>`;
   }).join('');
   if(print)return group('legend',key);
-  const sample=artist?'Diamond · event noon sample':`Cross · ${shortMonth} ${birthDay} noon sample`;
-  return group('legend',key+txt(0,314,'SOLAR ANALEMMA',10,bold)+['Horizontal · equation of time','Vertical · solar declination',sample].map((s,i)=>txt(0,336+i*17,s,9.5,`fill="${slate}"`)).join(''));
+  return group('legend',key+txt(0,314,'SOLAR ANALEMMA',10,bold)+['Horizontal · equation of time','Vertical · solar declination','Diamond · event noon sample'].map((s,i)=>txt(0,336+i*17,s,9.5,`fill="${slate}"`)).join(''));
 }
 export const chartHours=[0,6,12,18,24];
 
@@ -158,7 +156,7 @@ export function chartRows(r,sparse) {
   });
   return {rows,newMoons};
 }
-export function chartPlot(r,{sparse=false,typography=defaultTypography,print=false,artist=false}={}) {
+export function chartPlot(r,{sparse=false,typography=defaultTypography,print=false}={}) {
   const {days,birth}=r, last=days.length;
   const body=bodyTypeface(typography);
   const mono='font-family="'+body.family+'"';
@@ -182,7 +180,7 @@ export function chartPlot(r,{sparse=false,typography=defaultTypography,print=fal
   }
   for(const key of Object.keys(styles))traces+=eventTrace(days,key,x,y);
   const bx=x(birth.hour), by=y(birth.day);
-  markers+=`<g data-marker="birth">${artist?diamond(bx,by):cross(bx,by,6)}</g>`;
+  markers+=`<g data-marker="birth">${diamond(bx,by)}</g>`;
   const sharedDay=newMoons.some(p=>p.day===birth.day);
   const timeX=x(24)+9, baseline=print?5:2;
   labels+=txt(timeX,by+(sharedDay?-4:baseline),birth.time,8.5,mono+' data-time="birth"');
@@ -195,7 +193,7 @@ export function chartPlot(r,{sparse=false,typography=defaultTypography,print=fal
   if(!print)labels+=txt(415,108,'ANALEMMA',10,center+' '+bold)+txt(415,713,noonLabel(r),7.8,center+' '+mono+' data-fixed-noon="true"');
   return {axes:group('axes',axes),traces:group('traces',traces),phaseSymbols:group('phase-symbols',icons),labels:group('labels',labels),markers:group('markers',markers)};
 }
-export function solarPlot(r,seasonDates=[],artist=false) {
+export function solarPlot(r,seasonDates=[]) {
   const print=seasonDates.length>0;
   const ax=p=>print?524+p.eot*2.86:413+p.eot*2.55;
   const ay=p=>print?185-p.dec*4.5:414-p.dec*11.03;
@@ -207,8 +205,7 @@ export function solarPlot(r,seasonDates=[],artist=false) {
     const label=txt(left?478:570,ay(p)+5,['Mar','Jun','Sep','Dec'][i],13,left?'text-anchor="end"':'');
     return `<g data-season="${date}">${circ(ax(p),ay(p),4,ink)}${label}</g>`;
   }).join('');
-  const x=ax(sample),y=ay(sample);
-  const marker=artist?diamond(x,y):cross(x,y,print?8:4.5);
+  const marker=diamond(ax(sample),ay(sample));
   return group('analemma',curve+seasons+`<g data-marker="fixed-noon">${marker}</g>`);
 }
 export function noonLabel(r) {
@@ -245,11 +242,10 @@ export function chartHeading(r,typography=defaultTypography) {
     +line(0,83,466,83);
   return group('heading',heading);
 }
-export function chartGeometry(r,{sparse=false,typography=defaultTypography,artist=false}={}) {
-  const {birth,input}=r;
-  const plot=chartPlot(r,{sparse,typography,artist});
-  const layers={heading:chartHeading(r,typography),...plot,analemma:solarPlot(r,[],artist)};
-  const legend=chartLegend(birth.day,r.monthName.slice(0,3),(input.eventType??'Birth')==='Birth',false,artist);
+export function chartGeometry(r,{sparse=false,typography=defaultTypography}={}) {
+  const plot=chartPlot(r,{sparse,typography});
+  const layers={heading:chartHeading(r,typography),...plot,analemma:solarPlot(r)};
+  const legend=chartLegend();
   return {width:466,height:721,layers,legend};
 }
 

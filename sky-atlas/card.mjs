@@ -3,7 +3,7 @@ import earcut from 'earcut';
 import {defaultTypography,printStroke,displayTypeface,printBodyTypeface} from './typography.mjs';
 import {phaseName} from './astronomy.mjs';
 import {embeddedFontCSS,loadTypography} from './font-rendering.mjs';
-import {center,line,phasePath,phaseSymbol,styles,txt} from './geometry.mjs';
+import {center,diamond,line,phasePath,phaseSymbol,styles,txt} from './geometry.mjs';
 import {brandArtwork,mapArtwork} from './print-map.mjs';
 import {artistBack} from './artist-back.mjs';
 import {isMagnet,magnetArtwork} from './magnets.mjs';
@@ -126,7 +126,7 @@ function couponArtwork(svg,typography,subtitleTracking) {
   svg.replaceChildren(heading);
   svg.insertAdjacentHTML('beforeend',line(12,84,244,84)+line(50,90,50,139)+traces+
     phaseSymbol(207,105,5.4,35,90)+phaseSymbol(230,105,5.4,75,270)+
-    line(201,127,213,127)+line(207,121,207,133)+txt(230,132,'12',15,'text-anchor="middle"'));
+    diamond(207,127)+txt(230,132,'12',15,'text-anchor="middle"'));
 }
 
 // Canvas coordinates have their origin at the upper left. The STL is face up
@@ -161,7 +161,7 @@ async function artwork(source, layout, typography=defaultTypography, view) {
   style.textContent = `
     ${fonts}
     line, :where(path[stroke]), circle { stroke: black !important; stroke-width: 1.7 !important; }
-    [data-marker="birth"] path, [data-marker="fixed-noon"] path { stroke-width: 2.4 !important; }
+    [data-diamond] { stroke-width: 2.4 !important; }
     [data-trace="moonrise"], [data-layer="legend"] g:first-of-type line { stroke-width: 3 !important; }
     /* One drawing unit is about 0.295 mm on either card. Match the
        twilight key and traces with 2.35 mm runs and a 0.77 mm width. */

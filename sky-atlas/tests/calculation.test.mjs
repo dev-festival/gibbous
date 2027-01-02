@@ -67,7 +67,7 @@ test('Lawrenceville report matches the named acceptance values',()=>{
   assert.notEqual(a.phaseSymbols,c.phaseSymbols);
   assert.equal(pages(r).length,3);
 });
-test('seasonal markers follow the fixed standard clock and preserve the selected noon cross',()=>{
+test('seasonal markers follow the fixed standard clock and preserve the selected noon diamond',()=>{
   const r=calculate({...referenceInput,date:'2024-03-19'});
   const dates=seasonalDates(r.year,r.standard);
   assert.deepEqual(dates,['2024-03-19','2024-06-20','2024-09-22','2024-12-21']);
@@ -75,7 +75,7 @@ test('seasonal markers follow the fixed standard clock and preserve the selected
   const plot=solarPlot(r,dates);
   assert.equal(plot.match(/data-season=/g).length,4);
   assert.match(plot,/data-season="2024-03-19"/);
-  assert.match(plot,/data-marker="fixed-noon"/);
+  assert.match(plot,/data-marker="fixed-noon"><path data-diamond="true"/);
 });
 test('Sydney leap February uses southern standard time for the analemma',()=>{
   const r=calculate({...referenceInput,date:'2024-02-29',time:'00:10',lat:-33.8688,lon:151.2093,zone:'Australia/Sydney'});

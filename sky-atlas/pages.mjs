@@ -9,7 +9,7 @@ function footer(i,total){
   return line(67,863,675,863,'style="stroke:#c7ced3;stroke-width:.7"')+txt(67,886,name,9.5,`fill="${slate}"`)+txt(675,886,pad(i+1)+' / '+pad(total),9,mono+' text-anchor="end"');
 }
 function artistReference(r,typography) {
-  const chart=chartGeometry(r,{sparse:true,typography,artist:true});
+  const chart=chartGeometry(r,{sparse:true,typography});
   const display=displayTypeface(typography);
   return `<g transform="translate(145 60)" data-event-time="${eventDateTime(r)}" data-lit="${r.birth.lit}" data-angle="${r.birth.angle}">${Object.values(chart.layers).join('')}</g>`+
     fitText(145,810,eventDetail(r.input),11,466,bold+' data-event-detail="true" font-family="'+display.family+'"',display);
@@ -42,7 +42,7 @@ function sourcePage(r,typography) {
     'Rise/set: upper limb, standard refraction (34 arcmin). Civil twilight: geometric solar center at -6°.',
     'Snapshot: geometric topocentric altitude; azimuth clockwise from north. Illumination: apparent disk fraction.',
     'Phase symbols: local noon, selected instant on the event date, conjunction on new-moon days.',
-    isNew(b.day)?'Both symbols on the event row: new moon at left, selected instant at right.':'The cross marks the selected instant. Dots mark conjunctions. Curves break at missing events and midnight wraps.',
+    isNew(b.day)?'Both symbols on the event row: new moon at left, selected instant at right.':'The diamond marks the selected instant. Dots mark conjunctions. Curves break at missing events and midnight wraps.',
     'Analemma: equation of time (minutes) vs. solar declination (degrees); noon at fixed Jan 1 standard offset.',
     'Events are assigned before rounding to minutes. + means rounded into next day; a dash means no event/sample.',
     ...(r.days.some(row=>Object.values(row.events).flat().some(ev=>ev.offsetMinutes!==b.offsetMinutes))
