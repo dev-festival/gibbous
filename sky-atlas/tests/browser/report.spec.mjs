@@ -118,7 +118,7 @@ test('personalization and map toggle update the preview and exported PDF',async(
   await page.goto('/');
   await page.getByRole('button',{name:'Open controls',exact:true}).click();
   await page.getByLabel('Title',{exact:true}).fill('Barber shop A');
-  await page.getByRole('textbox',{name:'Subtitle (120 characters)'}).fill('Since 1987 & still cutting');
+  await page.getByRole('textbox',{name:'Subtitle (75 characters)'}).fill('Since 1987 & still cutting');
   await page.getByLabel('Event detail').fill('Grand opening');
   await expect(page.locator('#pendingReport')).toBeVisible();
   await page.getByRole('button',{name:'Generate report'}).click();
@@ -138,7 +138,7 @@ test('personalization and map toggle update the preview and exported PDF',async(
   const bytes=readFileSync(await download.path());
   expect(bytes.toString('latin1').match(/\/Type \/Page\b/g)).toHaveLength(3);
   await page.getByLabel('Title',{exact:true}).clear();
-  await page.getByRole('textbox',{name:'Subtitle (120 characters)'}).clear();
+  await page.getByRole('textbox',{name:'Subtitle (75 characters)'}).clear();
   await page.getByLabel('Event detail').clear();
   await page.getByRole('button',{name:'Generate report'}).click();
   await expect(page.locator('#sheets [data-custom-title]')).toHaveCount(0);

@@ -15,7 +15,7 @@ export function printCanvas(width,height,resolution,mirrored=false){
 }
 
 // The full-size mark starts 25 mm above the edge, just above the rear support.
-function drawBrand(ctx,width,height){
+export function drawBrand(ctx,width,height){
   ctx.save();
   ctx.translate(width/2,height-(height===44?7:30));
   ctx.fillStyle=ctx.strokeStyle='black';

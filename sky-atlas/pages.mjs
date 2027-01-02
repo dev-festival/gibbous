@@ -1,4 +1,4 @@
-import {chartGeometry,eventDetail,fitText,txt,line,mono,center,bold,ink,slate,esc} from './geometry.mjs';
+import {chartGeometry,eventDateTime,eventDetail,fitText,txt,line,mono,center,bold,ink,slate,esc} from './geometry.mjs';
 import {eventKeys,referenceInput} from './astronomy.mjs';
 import {displayTypeface,bodyTypeface} from './typography.mjs';
 import {calendarArtwork,fitCalendar} from './calendar.mjs';
@@ -11,7 +11,7 @@ function footer(i,total){
 function artistReference(r,typography) {
   const chart=chartGeometry(r,{sparse:true,typography});
   const display=displayTypeface(typography);
-  return `<g transform="translate(145 60)">${Object.values(chart.layers).join('')}</g>`+
+  return `<g transform="translate(145 60)" data-event-time="${eventDateTime(r)}" data-lit="${r.birth.lit}" data-angle="${r.birth.angle}">${Object.values(chart.layers).join('')}</g>`+
     fitText(145,810,eventDetail(r.input),11,466,bold+' data-event-detail="true" font-family="'+display.family+'"',display);
 }
 const deg=n=>(n>=0?'+':'')+n.toFixed(1)+'°';

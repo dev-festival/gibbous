@@ -116,7 +116,7 @@ test('rotates the actual print, updates colors and exports matching 3MF material
   });
   await page.getByRole('button',{name:'Zoom in',exact:true}).click();
   await page.getByLabel('Title',{exact:true}).fill('New title');
-  await page.getByRole('textbox',{name:'Subtitle (120 characters)'}).fill('Since 1987 & still cutting');
+  await page.getByRole('textbox',{name:'Subtitle (75 characters)'}).fill('Since 1987 & still cutting');
   await page.getByLabel('Include location map in PDF and 3MF').uncheck();
   await expect(page.locator('#pendingReport')).toBeVisible();
   await expect(page.locator('#mapColor')).toBeEnabled();

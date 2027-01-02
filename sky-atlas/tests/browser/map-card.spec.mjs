@@ -7,7 +7,8 @@ const standFile=readFileSync(new URL('../../assets/Gibbous-Space-Toe-Stand-135mm
 const standMesh=strFromU8(unzipSync(standFile)['3D/3dmodel.model']).match(/<mesh>[\s\S]*?<\/mesh>/)[0];
 
 for(const tab of ['Calendar','Artist reference']){
-  test(tab+' downloads an aligned three-part leap-day card',async({page})=>{
+  const artist=tab==='Artist reference';
+  test(tab+' downloads an aligned leap-day card',async({page})=>{
     await page.goto('/',{waitUntil:'domcontentloaded'});
     await page.getByRole('button',{name:'Open controls',exact:true}).click();
     await tuneDateTime(page,'2004-02-29');
@@ -15,8 +16,13 @@ for(const tab of ['Calendar','Artist reference']){
     await expect(page.locator('#reportTitle')).toContainText('February 2004');
 
     await page.locator('#tabs').getByRole('button',{name:tab,exact:true}).click();
+    if(artist){
+      await page.getByRole('button',{name:'Card back',exact:true}).click();
+      await expect(page.locator('#mapImage')).toBeVisible();
+      await expect(page.locator('#mapColor')).toBeDisabled();
+    }
     const downloadPromise=page.waitForEvent('download');
-    await page.getByRole('button',{name:'Download map card 3MF'}).click();
+    await page.getByRole('button',{name:artist?'Download card 3MF':'Download map card 3MF',exact:true}).click();
     const download=await downloadPromise;
     expect(download.suggestedFilename()).toContain('2004-02-29');
     mkdirSync('output/3mf',{recursive:true});
@@ -30,20 +36,24 @@ for(const tab of ['Calendar','Artist reference']){
     expect(settings).toContain('key="plater_name" value="Gibbous.Space · 135 mm toe stand"');
     expect(model).toContain('<item objectid="8"');
     expect(model).toContain('<vertex x="76" y="44" z="2"/>');
-    expect(settings.match(/key="extruder" value="[1234]"/g)).toHaveLength(10);
-    expect(settings).toContain('<part id="10" subtype="normal_part"><metadata key="name" value="Gibbous.Space · 135 mm toe stand"/><metadata key="extruder" value="4"/>');
+    expect(settings.match(/key="extruder" value="[1234]"/g)).toHaveLength(artist?8:10);
+    expect(settings).toContain('<part id="10" subtype="normal_part"><metadata key="name" value="Gibbous.Space · 135 mm toe stand"/><metadata key="extruder" value="'+(artist?3:4)+'"/>');
     expect(model).toContain('<item objectid="13" transform="1 0 0 0 1 0 0 0 1 742.4 119 0"/>');
     expect(model).toContain('<component objectid="10"/>');
-    expect(model).toContain('name="Gibbous.Space · 135 mm toe stand" pid="9" pindex="3">'+standMesh);
+    expect(model).toContain('name="Gibbous.Space · 135 mm toe stand" pid="9" pindex="'+(artist?2:3)+'">'+standMesh);
     expect(model).toContain('name="Clear PLA · Translucent" displaycolor="#E5EDEDFF"');
-    for(const [i,name,low,high] of [[1,'Card body',0,2],[2,'Event location',0,.4],[3,'Sky Atlas',0,2.6]]){
+    const parts=[[1,'Card body',0,2],[artist?2:3,'Sky Atlas',0,2.6]];
+    if(artist)expect(model).not.toContain('Event location');
+    else parts.push([2,'Event location',0,.4]);
+    for(const [i,name,low,high] of parts){
       const mesh=model.split('name="'+name+'" pid=')[1].split('</object>')[0];
       const heights=new Set([...mesh.matchAll(/<vertex [^>]+ z="([^"]+)"/g)].map(m=>+m[1]));
       expect([Math.min(...heights),Math.max(...heights)]).toEqual([low,high]);
       if(name==='Sky Atlas'){
         const back=[...mesh.matchAll(/<vertex x="[^"]+" y="([^"]+)" z="0"\/>/g)].map(m=>+m[1]);
         expect(Math.min(...back)).toBeCloseTo(25,0);
-        expect(Math.max(...back)).toBeCloseTo(35,0);
+        if(artist)expect(Math.max(...back)).toBeGreaterThan(200);
+        else expect(Math.max(...back)).toBeCloseTo(35,0);
       }
       if(name==='Event location'){
         const back=[...mesh.matchAll(/<vertex x="[^"]+" y="([^"]+)" z="0"\/>/g)].map(m=>+m[1]);

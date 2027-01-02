@@ -18,6 +18,9 @@ export function coordinates(i) {
 export function eventDetail(input) {
   return input.eventDetail || input.eventName || input.eventType || 'Birth';
 }
+export function eventDateTime({monthName,year,birth}) {
+  return monthName.slice(0,3)+' '+birth.day+', '+year+'   /   '+birth.time;
+}
 function fitTextSize(value,size,width,face) {
   const estimatedWidth=face?.mono?[...value].length*.65:[...value].reduce((total,c)=>total+(/[ilI.,'!| ]/.test(c)?.35:/[MW@%]/.test(c)?1:.72),0);
   return Math.min(size,width/Math.max(estimatedWidth,1));
@@ -111,9 +114,19 @@ export function phasePath(x,y,r,lit,angle) {
 export function phaseSymbol(x,y,r,lit,angle) {
   return circ(x,y,r,ink)+`<path d="${phasePath(x,y,r,lit,angle)}" fill="white"/>`+circ(x,y,r,'none');
 }
+export function chartKey(isBirth) {
+  return [
+    ['moonrise','Moonrise'],['moonset','Moonset'],['rise','Sunrise / sunset'],['dawn','Civil dawn / dusk'],
+    ['birth',isBirth?'Birth moment':'Event moment'],['new-moon','New moon'],['phase','Lunar phase']
+  ];
+}
 export function chartLegend(birthDay,shortMonth,isBirth=true,print=false) {
-  const entries=[['Moonrise',line(0,0,30,0,styles.moonrise)],['Moonset',line(0,0,30,0,styles.moonset)],['Sunrise / sunset',line(0,0,30,0,styles.rise)],['Civil dawn / dusk',line(0,0,30,0,styles.dawn)],[isBirth?'Birth moment':'Event moment',cross(14,0,5)],['New moon',circ(14,0,4.5,ink)],['Lunar phase',phaseSymbol(5,0,4,0,0)+phaseSymbol(16,0,4,50,90)+phaseSymbol(27,0,4,100,180)]];
-  const key=txt(0,0,'CHART KEY',14,bold)+entries.map(([name,icon],i)=>{
+  const symbols={
+    birth:cross(14,0,5),'new-moon':circ(14,0,4.5,ink),
+    phase:phaseSymbol(5,0,4,0,0)+phaseSymbol(16,0,4,50,90)+phaseSymbol(27,0,4,100,180)
+  };
+  const key=txt(0,0,'CHART KEY',14,bold)+chartKey(isBirth).map(([id,name],i)=>{
+    const icon=symbols[id]??line(0,0,30,0,styles[id]);
     const y=print?35+i*33:32+i*38.5;
     return `<g transform="translate(0 ${y})">${icon}${txt(print?45:41,print?5:3,name,10.5)}</g>`;
   }).join('');
@@ -171,7 +184,7 @@ export function chartPlot(r,{sparse=false,typography=defaultTypography,print=fal
   }
   const headingY=print?132:108;
   labels+=txt(print?42:18,headingY,'PHASE',10,center+' '+bold)+txt(print?x(12):200,headingY,'LOCAL TIME  /  '+r.abbrs,10,center+' '+bold+' data-local-time="true"');
-  if(!print)labels+=txt(415,108,'ANALEMMA',10,center+' '+bold)+txt(415,713,noonLabel(r),7.8,center+' '+mono);
+  if(!print)labels+=txt(415,108,'ANALEMMA',10,center+' '+bold)+txt(415,713,noonLabel(r),7.8,center+' '+mono+' data-fixed-noon="true"');
   return {axes:group('axes',axes),traces:group('traces',traces),phaseSymbols:group('phase-symbols',icons),labels:group('labels',labels),markers:group('markers',markers)};
 }
 export function solarPlot(r,seasonDates=[]) {
@@ -208,7 +221,7 @@ export function chartHeading(r,typography=defaultTypography) {
   const titleBaseline=subtitle.length>=4?25:subtitle.length===3?27:30+Math.max(0,titleFontSize-37)*.35;
   const alignment={left:[0,'start'],center:[233,'middle'],right:[466,'end']}[typography.titleAlign]??[0,'start'];
   const titleText=txt(alignment[0],titleBaseline,title,titleFontSize,
-    'data-title="true" '+(input.title?'data-custom-title="true" ':'')+
+    'data-title="true" data-print-size="'+Math.min(desiredTitleSize,49)+'" '+(input.title?'data-custom-title="true" ':'')+
     displayStyle+' text-anchor="'+alignment[1]+'" xml:space="preserve"');
   // Give short dedications more presence, with room for four lines at the
   // character limit beside the coordinates and above the chart divider.

@@ -1,27 +1,54 @@
 import {contours} from 'd3-contour';
 import earcut from 'earcut';
 import {defaultTypography,printStroke,displayTypeface,printBodyTypeface} from './typography.mjs';
+import {phaseName} from './astronomy.mjs';
 import {embeddedFontCSS,loadTypography} from './font-rendering.mjs';
-import {line,phaseSymbol,styles,txt} from './geometry.mjs';
+import {center,line,phasePath,phaseSymbol,styles,txt} from './geometry.mjs';
 import {brandArtwork,mapArtwork} from './print-map.mjs';
+import {artistBack} from './artist-back.mjs';
 import {isMagnet,magnetArtwork} from './magnets.mjs';
 
 const base = 2, top = 2.6, pixelsPerMM = 8;
 const magnetArtTop = 2.2, magnetInset = 1.8, magnetRim = 4;
+const artistHeadingWidth = 340;
 
-function preparePrintLabels(svg) {
+function preparePrintLabels(svg,artist) {
   const title = svg.querySelector('[data-layer="heading"] text');
   // The paper title uses literal spaces for tracking. Use letter spacing on
   // the card so long months still fit with the heavier strokes.
   if (!title.hasAttribute('data-custom-title')) title.textContent = title.textContent.split('/').map(s=>s.replaceAll(' ', '')).join('  /  ');
-  const fixedNoon = svg.querySelector('[data-layer="labels"] text:last-child');
-  fixedNoon.setAttribute('x', 466);
-  fixedNoon.setAttribute('text-anchor', 'end');
-  // Share a line above the 12 mm stand lip on the artist card.
-  fixedNoon.setAttribute('y',715);
-  svg.querySelector('[data-event-detail]').setAttribute('y',775);
+  if(!artist)return;
+  const chart=svg.querySelector('[data-event-time]');
+  const {eventTime}=chart.dataset;
+  const lit=Number(chart.dataset.lit), angle=Number(chart.dataset.angle);
+  svg.querySelector('[data-event-detail]').remove();
+  chart.querySelector('[data-fixed-noon]').remove();
+  chart.querySelector('[data-local-time]').textContent='LOCAL TIME';
+  const heading=chart.querySelector('[data-layer="heading"]');
+  const titleSize=Number(title.dataset.printSize);
+  title.setAttribute('font-size',titleSize);
+  title.setAttribute('y',30+Math.max(0,titleSize-37)*.35);
+  if(title.getAttribute('text-anchor')==='middle')title.setAttribute('x',artistHeadingWidth/2);
+  if(title.getAttribute('text-anchor')==='end')title.setAttribute('x',artistHeadingWidth);
+  for(const node of heading.querySelectorAll('[data-subtitle]'))node.remove();
+  heading.querySelector('text:nth-child(2)').setAttribute('y',73);
+  // Match the magnet's light disk and dark crescent on the raised face.
+  const shadow=phasePath(0,0,24,100-lit,(angle+180)%360);
+  const phase=phaseName(angle,lit).replace(/\b\w/g,letter=>letter.toUpperCase());
+  heading.insertAdjacentHTML('beforeend',`<g data-illumination="true" transform="translate(390 23)">
+    <circle cx="0" cy="0" r="26" fill="black"/>
+    <path d="${shadow}" fill="white"/>
+    <rect x="-20" y="-9" width="40" height="18" rx="5" fill="white"/>
+    ${txt(0,5,Math.round(lit)+'%',14,center)}
+    ${txt(0,50,phase,15,center+' data-phase-name="true"')}
+  </g>`);
+  // Keep the date clear of the last day tick and the stand lip.
+  for(const layer of chart.querySelectorAll('g[data-layer]:not([data-layer="heading"])')){
+    layer.setAttribute('transform','translate(0 -7)');
+  }
   // Leave room for the enlarged times between the chart and the solar curve.
-  svg.querySelector('[data-layer="analemma"]').setAttribute('transform','translate(18 0)');
+  svg.querySelector('[data-layer="analemma"]').setAttribute('transform','translate(18 -7)');
+  chart.insertAdjacentHTML('beforeend',txt(233,716,eventTime,20,center+' data-event-date="true" xml:space="preserve"'));
 }
 
 function prepareCalendar(svg) {
@@ -34,22 +61,20 @@ function prepareCalendar(svg) {
   }
 }
 
-// The page fits the heading in one face. Recheck the two columns after
-// applying the print spacing and switching the coordinates to Inter.
-function fitSerifHeading(svg,calendar,display,body,tracking,stroke) {
+// Recheck the calendar columns after switching the coordinates to Inter.
+function fitSerifHeading(svg,display,body,tracking,stroke) {
   const heading=svg.querySelector('[data-layer="heading"]');
   const subtitles=[...heading.querySelectorAll('[data-subtitle]')];
   if(!subtitles.length)return;
   const coordinates=heading.querySelector('text:nth-child(2)');
   const ctx=document.createElement('canvas').getContext('2d');
-  function measure(node,face,spacing){
-    const size=Number(node.getAttribute('font-size'));
+  function measure(node,face,spacing,size=Number(node.getAttribute('font-size'))){
     ctx.font='400 '+size+'px '+face.family;
     ctx.letterSpacing=spacing+'px';
     return ctx.measureText(node.textContent).width+stroke;
   }
-  const sharedRow=calendar && subtitles.length<=2;
-  const width=calendar ? 375 : 224;
+  const sharedRow=subtitles.length<=2;
+  const width=375;
   const longest=Math.max(...subtitles.map(node=>measure(node,display,tracking)));
   const limit=sharedRow ? 200 : width;
   const scale=Math.min(1,limit/longest);
@@ -59,7 +84,7 @@ function fitSerifHeading(svg,calendar,display,body,tracking,stroke) {
   if(sharedRow){
     const room=width-longest*scale-10;
     const size=Number(coordinates.getAttribute('font-size'));
-    coordinates.style.fontSize=Math.min(size,size*room/measure(coordinates,body,.45))+'px';
+    coordinates.style.fontSize=Math.min(size,size*room/measure(coordinates,body,.45,size))+'px';
   }
 }
 
@@ -121,8 +146,6 @@ async function artwork(source, layout, typography=defaultTypography, view) {
   svg.setAttribute('width', width * pixelsPerMM);
   svg.setAttribute('height', height * pixelsPerMM);
   svg.querySelector('rect').remove();
-  if(printCalendar)prepareCalendar(svg);
-  else preparePrintLabels(svg);
   const display=displayTypeface(typography), body=printBodyTypeface(typography);
   const serifTitle=typography.fontFamily==='serif';
   const titleStroke=printStroke(serifTitle ? .65 : .35,typography);
@@ -130,11 +153,21 @@ async function artwork(source, layout, typography=defaultTypography, view) {
   const subtitleStroke=printStroke(serifTitle ? 1.1 : .55,typography);
   const subtitleTracking=display.script ? 0 : serifTitle ? 1.15 : .2;
   const [fonts]=await Promise.all([embeddedFontCSS(typography),loadTypography(typography)]);
-  if(serifTitle && !coupon)fitSerifHeading(svg,printCalendar,display,body,subtitleTracking,subtitleStroke);
+  if(printCalendar)prepareCalendar(svg);
+  else preparePrintLabels(svg,artist);
+  const back=artist?artistBack(typography,pixelsPerMM,true):null;
+  if(printCalendar && serifTitle)fitSerifHeading(svg,display,body,subtitleTracking,subtitleStroke);
   const style = document.createElementNS(svg.namespaceURI, 'style');
   style.textContent = `
     ${fonts}
     line, :where(path[stroke]), circle { stroke: black !important; stroke-width: 1.7 !important; }
+    ${artist ? `
+      [data-marker="birth"], [data-marker="fixed-noon"] {
+        transform-box: fill-box;
+        transform-origin: center;
+        transform: scale(1.125);
+      }
+    ` : ''}
     [data-trace="moonrise"], [data-layer="legend"] g:first-of-type line { stroke-width: 3 !important; }
     /* One drawing unit is about 0.295 mm on either card. Match the
        twilight key and traces with 2.35 mm runs and a 0.77 mm width. */
@@ -144,35 +177,36 @@ async function artwork(source, layout, typography=defaultTypography, view) {
     [data-title] { font-size: var(--print-size); font-family: ${display.family}; letter-spacing: ${display.script?0:2}px; stroke-width: ${titleStroke}; }
     [data-custom-title] { letter-spacing: 0; }
     [data-layer="heading"] text:nth-child(2) { font-size: ${body.mono?13:15}px; }
-    [data-subtitle], [data-event-detail] { font-family: ${display.family}; font-size: var(--print-size); letter-spacing: 0; }
+    [data-subtitle] { font-family: ${display.family}; font-size: var(--print-size); letter-spacing: 0; }
+    [data-illumination] text, [data-event-date] { font-weight: 700; }
+    [data-illumination] text { font-size: 14px; }
+    [data-illumination] [data-phase-name] { font-size: ${body.mono?13:15}px; }
+    [data-event-date] { font-size: 20px; }
     [data-subtitle] { stroke-width: ${subtitleStroke}; letter-spacing: ${subtitleTracking}px; }
     [data-layer="legend"] text { font-size: 14px; }
     [data-layer="legend"] > g text { font-size: 12.5px; }
     [data-layer="legend"] > text:first-child { font-size: 17px; }
     [data-layer="analemma"] text { font-size: 13px; }
   `;
-  const labels=printCalendar?[]:svg.querySelectorAll('[data-title], [data-subtitle], [data-event-detail]');
+  const labels=printCalendar?[]:svg.querySelectorAll('[data-title], [data-subtitle]');
   for (const label of labels) {
     const size=Number(label.getAttribute('font-size'));
-    let printSize=label.hasAttribute('data-event-detail') ? Math.min(15,size*1.3) : size;
-    if(label.hasAttribute('data-event-detail')){
-      const ctx=document.createElement('canvas').getContext('2d');
-      ctx.font='400 15px '+body.family;
-      ctx.letterSpacing='.45px';
-      const noon=svg.querySelector('[data-layer="labels"] text:last-child');
-      const room=466-ctx.measureText(noon.textContent).width-16;
-      ctx.font='400 '+printSize+'px '+display.family;
-      ctx.letterSpacing='0px';
-      const width=ctx.measureText(label.textContent).width;
-      if(width>room)printSize*=room/width;
-    }
+    let printSize=size;
     if(label.hasAttribute('data-title')){
       const ctx=document.createElement('canvas').getContext('2d');
       ctx.font='400 '+printSize+'px '+display.family;
       const tracking=!display.script && !label.hasAttribute('data-custom-title')?2:0;
-      const width=ctx.measureText(label.textContent).width;
-      const room=450-tracking*Math.max(0,label.textContent.length-1)-titleStroke;
+      const metrics=ctx.measureText(label.textContent);
+      const width=metrics.width;
+      const room=(artist?artistHeadingWidth-4:450)-tracking*Math.max(0,label.textContent.length-1)-titleStroke;
       if(width>0)printSize=Math.min(printSize,printSize*room/width);
+      if(artist){
+        const baseline=Number(label.getAttribute('y'));
+        const bottom=47;
+        const height=metrics.actualBoundingBoxAscent+metrics.actualBoundingBoxDescent;
+        if(height>0)printSize=Math.min(printSize,size*(bottom-titleStroke)/height);
+        label.setAttribute('y',Math.min(baseline,bottom-3));
+      }
     }
     label.style.setProperty('--print-size', printSize+'px');
   }
@@ -191,7 +225,7 @@ async function artwork(source, layout, typography=defaultTypography, view) {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(img, 0, 0);
   } finally { URL.revokeObjectURL(url); }
-  return {width,height,polys:canvasContours(canvas)};
+  return {width,height,polys:canvasContours(canvas),back};
 }
 
 function canvasMask(canvas,rim) {
@@ -387,10 +421,9 @@ export async function cardSTL(source, layout, typography=defaultTypography, view
   let faces;
   if(front.art)faces=magnetParts(front,false).flat();
   else{
-    const {width,height}=front;
     const {raised:[chart],fieldSurface}=surfaceMeshes(front,[front.polys],base,top,false);
-    const {body}=backSurface(width,height,null,layout,typography,false);
-    // A single-material STL leaves the logo recessed instead of filling the pocket.
+    const {body}=backSurface(front,null,layout,typography,false);
+    // A single-material STL leaves the back artwork recessed.
     faces=chart.concat(fieldSurface,body);
   }
   const bytes = new ArrayBuffer(84+50*faces.length), out=new DataView(bytes);
@@ -407,9 +440,9 @@ export async function cardSTL(source, layout, typography=defaultTypography, view
   return new Blob([bytes],{type:'model/stl'});
 }
 
-function backSurface(width,height,view,layout,typography,split){
-  const layers=[canvasContours(brandArtwork(width,height,pixelsPerMM))];
-  if(view){
+function backSurface({width,height,back},view,layout,typography,split){
+  const layers=[canvasContours(back??brandArtwork(width,height,pixelsPerMM))];
+  if(view && !back){
     const map=layout==='coupon'
       ? mapArtwork(view,194,238,pixelsPerMM,true,typography,{width,height})
       : mapArtwork(view,width,height,pixelsPerMM,true,typography);
@@ -432,7 +465,7 @@ function backSurface(width,height,view,layout,typography,split){
     const upper=plate.map(p=>[...p,base]);
     body.push([upper[0],upper[1],upper[2]],[upper[0],upper[2],upper[3]]);
   }
-  return {body,brand:raised[0],map:raised[1]};
+  return {body,artwork:raised[0],map:raised[1]};
 }
 
 export async function cardModel(source,layout,view,typography=defaultTypography) {
@@ -440,8 +473,8 @@ export async function cardModel(source,layout,view,typography=defaultTypography)
   const {width,height}=front;
   if(front.art)return {parts:magnetParts(front,true),width,height};
   const {raised:[chart]}=surfaceMeshes(front,[front.polys],base,top,true);
-  const {body,brand,map}=backSurface(width,height,view,layout,typography,true);
-  const artworkPart=chart.concat(brand);
+  const {body,artwork:back,map}=backSurface(front,view,layout,typography,true);
+  const artworkPart=chart.concat(back);
   return {parts:map?[body,map,artworkPart]:[body,artworkPart],width,height};
 }
 
@@ -453,7 +486,7 @@ export function printTitle(layout) {
 export async function card3MF(source,layout,view,palette,typography=defaultTypography) {
   const [{parts,width,height},{packageCard},sample]=await Promise.all([
     cardModel(source,layout,view,typography),import('./three-mf.mjs'),
-    typeof layout==='boolean'?cardModel(source.cloneNode(true),'coupon',view,typography):null
+    typeof layout==='boolean'?cardModel(source.cloneNode(true),'coupon',layout?null:view,typography):null
   ]);
   return packageCard(parts,width,height,palette,{},printTitle(layout),sample,isMagnet(layout));
 }

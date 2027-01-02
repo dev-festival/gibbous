@@ -32,8 +32,14 @@ export function lunar(ms) {
   const phase=A.AngleBetween(toSun,toEarth)*Math.PI/180;
   return {lit:50*(1+Math.cos(phase)), angle:A.MoonPhase(t)};
 }
-export function phaseName(angle) {
-  for(let i=0;i<4;i++) if(Math.abs((angle-i*90+540)%360-180)<0.25) return phaseNames[i];
+export function phaseName(angle,lit) {
+  // The printed card uses illumination for new and full, and longitude for quarters.
+  if(lit<2)return phaseNames[0];
+  if(lit>98)return phaseNames[2];
+  for(let i=0;i<4;i++){
+    if(lit!==undefined && i%2===0)continue;
+    if(Math.abs((angle-i*90+540)%360-180)<0.25)return phaseNames[i];
+  }
   return ['Waxing crescent','Waxing gibbous','Waning gibbous','Waning crescent'][Math.floor(angle/90)];
 }
 function horizontal(body,date,observer) {

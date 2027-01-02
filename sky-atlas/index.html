@@ -128,9 +128,9 @@
 </form>
     <section id="designControls" class="tray-section" aria-label="Personalize your print"><h3>Personalize your print</h3><div class="product-options" aria-label="Personalize your print">
 <label>Title<input id="title" type="text" maxlength="64" placeholder="Month / Year" autocomplete="off"></label>
-<label>Subtitle <span class="field-limit">(120 characters)</span><input id="subtitle" type="text" maxlength="120" placeholder="Add a name or dedication" autocomplete="off"></label>
+<label>Subtitle <span class="field-limit">(75 characters)</span><input id="subtitle" type="text" maxlength="75" placeholder="Add a name or dedication" autocomplete="off"></label>
 <label>Event detail<input id="eventDetail" type="text" maxlength="64" placeholder="Birth" autocomplete="off"></label>
-<label class="map-toggle"><input id="includeMap" type="checkbox" checked>Include location map in PDF and 3MF</label>
+<label class="map-toggle"><input id="includeMap" type="checkbox" checked><span id="mapOptionLabel">Include location map in PDF and 3MF</span></label>
 <fieldset class="print-typography"><legend>Print typography</legend>
 <label for="fontFamily">Typeface</label><select id="fontFamily">
 <option value="sans">Inter · Sans-serif</option>
@@ -143,7 +143,7 @@
 <label for="titleSize">Title size</label><input id="titleSize" type="range" min="60" max="130" step="5" value="100"><output id="titleSizeValue" for="titleSize">100%</output>
 <label for="titleAlign">Title alignment</label><select id="titleAlign"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select>
 <label for="subtitleSize">Subtitle size</label><input id="subtitleSize" type="range" min="65" max="160" step="5" value="100"><output id="subtitleSizeValue" for="subtitleSize">100%</output>
-<p>Adjust the printed strokes, title and subtitle. Long text shrinks to fit.</p></fieldset>
+<p>The Artist Reference card shows the moon phase under the moon and the date and time above the toe stand.</p></fieldset>
 <fieldset class="print-colors"><legend>Print filaments</legend>
 <div class="filament-slot"><label for="bodyColor">Card body<span><input id="bodyColor" type="color" value="#313c38"><output id="bodyHex">#313C38</output></span></label><button id="bodyFilament" class="filament-choice" type="button" aria-label="Choose card body filament"><strong id="bodyFilamentName">Choose filament</strong><small id="bodyFilamentDetails">Bambu or custom</small></button></div>
 <div class="filament-slot"><label for="chartColor">Chart<span><input id="chartColor" type="color" value="#f3ebd5"><output id="chartHex">#F3EBD5</output></span></label><button id="chartFilament" class="filament-choice" type="button" aria-label="Choose chart filament"><strong id="chartFilamentName">Choose filament</strong><small id="chartFilamentDetails">Bambu or custom</small></button></div>

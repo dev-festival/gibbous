@@ -1,5 +1,5 @@
 import {seasonalDates} from './astronomy.mjs';
-import {chartHours, chartRows, coordinates, phasePath, styles, subtitleLines, traceGeometry} from './geometry.mjs';
+import {chartHours, chartRows, coordinates, eventDateTime, phasePath, styles, subtitleLines, traceGeometry} from './geometry.mjs';
 import {drawGeography, printCanvas} from './print-map.mjs';
 import {displayTypeface, printBodyTypeface, printStroke, typefaces} from './typography.mjs';
 
@@ -230,12 +230,11 @@ function atlas(art,relief,report,typography,width,height) {
     if(pair)phaseMark(art,icon+(onLeft?2.5:-2.5),py,1.05,birth);
   }
 
-  const date=report.monthName.slice(0,3)+' '+birth.day+', '+report.year;
   const end=Math.min(56,Math.max(20,cx));
   const dateY=height-6;
   const maskTop=dateY-3.5;
   mask(art,width/2-22,maskTop,44,7,2);
-  label(relief,date+'   /   '+birth.time,width/2,dateY,40,3.8,face,700);
+  label(relief,eventDateTime(report),width/2,dateY,40,3.8,face,700);
   art.strokeStyle='white';
   const elbow=Math.max(cy,maskTop-1.5);
   stroke(art,cx,cy,cx,elbow,2);

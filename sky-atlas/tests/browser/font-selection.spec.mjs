@@ -9,7 +9,7 @@ test('all local font choices appear in the print model and embedded PDF',async({
   await page.getByRole('button',{name:'Open controls',exact:true}).click();
   await expect(page.locator('#sheets > svg').first()).toBeVisible();
   await page.getByLabel('Title',{exact:true}).fill('Our First Day');
-  await page.getByRole('textbox',{name:'Subtitle (120 characters)'}).fill('Since 1987 & always');
+  await page.getByRole('textbox',{name:'Subtitle (75 characters)'}).fill('Since 1987 & always');
   await page.getByLabel('Include location map in PDF and 3MF').uncheck();
   await page.getByRole('button',{name:'Generate report'}).click();
   await page.getByRole('button',{name:'3D print',exact:true}).click();

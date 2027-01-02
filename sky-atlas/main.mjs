@@ -5,6 +5,7 @@ import {calculate,referenceInput,possibleInstants,local,zones} from './astronomy
 import {renderPages,pageNames} from './pages.mjs';
 import {coordinates,eventDetail} from './geometry.mjs';
 import {mapArtwork} from './print-map.mjs';
+import {artistBack} from './artist-back.mjs';
 import {isMagnet} from './magnets.mjs';
 import {defaultTypography} from './typography.mjs';
 import {loadTypography,registerPdfFonts} from './font-rendering.mjs';
@@ -108,20 +109,23 @@ function printLayout(){
   const value=el('modelLayout').value;
   return selected===4 && !['0','1'].includes(value)?value:selectedChart===1;
 }
+function modelKey(layout){
+  return layout==='coupon' && selectedChart===1?'artist-coupon':layout;
+}
 function modelFor(layout,source){
-  const cache=modelCache, settings=typography;
-  if(cache.has(layout))return cache.get(layout).promise;
+  const cache=modelCache, settings=typography, key=modelKey(layout);
+  if(cache.has(key))return cache.get(key).promise;
   const entry={ready:false};
   let viewPromise=mapSnapshot;
-  if(isMagnet(layout))viewPromise=null;
+  if(isMagnet(layout) || layout===true || (layout==='coupon' && selectedChart===1))viewPromise=null;
   if(layout==='location')viewPromise=generatedMap?mapSnapshot:printView(source.input);
   entry.promise=Promise.all([viewPromise,import('./card.mjs')]).then(async([view,{cardModel}])=>{
     const model=await cardModel(source,layout,view,settings);
     entry.ready=true;
     return {model,view};
   });
-  cache.set(layout,entry);
-  entry.promise.catch(()=>{if(cache.get(layout)===entry)cache.delete(layout);});
+  cache.set(key,entry);
+  entry.promise.catch(()=>{if(cache.get(key)===entry)cache.delete(key);});
   return entry.promise;
 }
 async function refreshModel(request){
@@ -155,7 +159,7 @@ function queueModel(){
   el('modelSnapshot').disabled=true;
   el('snapshotError').textContent='';
   el('modelStatus').classList.toggle('model-updating',sameLayout);
-  el('modelStatus').textContent=modelCache.get(layout)?.ready?'':sameLayout?'Updating typography…':'Preparing 3D print…';
+  el('modelStatus').textContent=modelCache.get(modelKey(layout))?.ready?'':sameLayout?'Updating typography…':'Preparing 3D print…';
   refreshModel(request);
 }
 for(const [id,view] of [['modelFront','front'],['modelBack','back'],['modelReset','reset']])
@@ -188,19 +192,20 @@ el('modelLayout').onchange=()=>{
   el('print-status').textContent='';
   queueModel();
 };
-function mapCanvas(view,artist,settings=typography){
-  return mapArtwork(view,artist?150:194,238,8,false,settings);
+function backCanvas(view,artist,settings){
+  return artist?artistBack(settings,8):mapArtwork(view,194,238,8,false,settings);
 }
 async function refreshMap(){
   const request=++mapRequest, artist=selectedChart===1, settings=typography;
   el('mapImage').hidden=true;
-  el('mapStatus').textContent='Preparing map preview…';
+  el('mapStatus').textContent='Preparing card back…';
   try{
-    const [view]=await Promise.all([mapSnapshot,loadTypography(settings)]);
+    const [view]=await Promise.all([artist?null:mapSnapshot,loadTypography(settings)]);
     if(request!==mapRequest)return;
-    el('mapImage').src=mapCanvas(view,artist,settings).toDataURL();
+    el('mapImage').src=backCanvas(view,artist,settings).toDataURL();
+    el('mapImage').alt=artist?'Artist Reference chart key and solar analemma notes':'Location map as viewed from the back of the card';
     el('mapImage').hidden=false;
-    el('mapStatus').textContent=view.features===null ? 'Offline coastline map · '+(artist?'Artist reference':'Calendar')+' back' : (artist?'Artist reference':'Calendar')+' back';
+    el('mapStatus').textContent=artist?'Artist reference back':view.features===null?'Offline coastline map · Calendar back':'Calendar back';
   }catch(e){
     if(request===mapRequest)el('mapStatus').textContent=e.message;
   }
@@ -221,7 +226,7 @@ function selectPage(n){
   el('sheets').hidden=n>=3;
   [...el('sheets').children].forEach((s,i)=>s.toggleAttribute('hidden',i!==n && !(n>=3 && i===selectedChart)));
   tabButtons.forEach((b,i)=>i===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  el('pageLabel').textContent=n===4?'3D print preview':n===3?'Location map · card back':pageNames[n];
+  el('pageLabel').textContent=n===4?'3D print preview':n===3?(selectedChart===1?'Chart key · card back':'Location map · card back'):pageNames[n];
   if(n===3)refreshMap();
   if(n===4){
     queueModel();
@@ -232,27 +237,31 @@ tabButtons.forEach((b,i)=>b.onclick=()=>{
   document.querySelector('.preview').scrollIntoView({block:'start',behavior:'instant'});
 });
 function updateMapOption(){
-  el('mapTab').hidden=!mapEnabled();
   el('pageCount').textContent='US Letter · '+(mapEnabled()?4:3)+' pages';
   updatePrintButtons();
-  if(!mapEnabled() && selected===3)selectPage(selectedChart);
+  if(el('mapTab').hidden && selected===3)selectPage(selectedChart);
 }
 function updatePrintButtons(){
   const layout=printLayout(), coupon=layout==='coupon';
+  const artist=selectedChart===1;
+  const withMap=mapEnabled() && !artist;
+  el('mapTab').hidden=!artist && !mapEnabled();
+  el('mapTab').textContent=artist?'Card back':'Map (back)';
+  el('mapOptionLabel').textContent=artist?'Include card back in PDF':'Include location map in PDF and 3MF';
   el('standToggle').hidden=typeof layout==='string';
   el('magnetSet').hidden=!isMagnet(layout);
-  filamentPicker.setMapEnabled(mapEnabled() || isMagnet(layout),isMagnet(layout));
+  filamentPicker.setMapEnabled(withMap || isMagnet(layout),isMagnet(layout));
   if(isMagnet(layout)){
     el('3mf').textContent='Download magnet 3MF';
     el('stl').textContent='Download magnet STL';
     el('cardInstructions').textContent='3MF · Artwork rises 0.20 mm and lettering rises 0.60 mm above the body. Print back down at 0.20 mm. STL · Single-color relief. Apply adhesive magnetic backing after printing.';
     return;
   }
-  el('3mf').textContent=coupon?'Download coupon 3MF':mapEnabled()?'Download map card 3MF':'Download card 3MF';
+  el('3mf').textContent=coupon?'Download coupon 3MF':withMap?'Download map card 3MF':'Download card 3MF';
   el('stl').textContent=coupon?'Download coupon STL':'Download card STL';
   const plates=coupon?'Coupon only':'Plate 1 card, plate 2 coupon, plate 3 toe stand (135 mm, clear PLA)';
   el('cardInstructions').textContent='3MF · '+plates+'. Open as a Bambu Studio project with the selected filaments. '
-    +'Print back-side down at 0.20 mm. STL · Recessed back mark, change filament at layer 11.';
+    +'Print back-side down at 0.20 mm. STL · '+(layout===true?'Recessed back guide':'Recessed back mark')+', change filament at layer 11.';
 }
 el('includeMap').onchange=markPending;
 for(const id of ['title','subtitle','eventDetail'])el(id).oninput=markPending;
@@ -445,7 +454,7 @@ el('download').onclick=async()=>{
   const button=el('download'), captured=report, withMap=mapEnabled(), artist=selectedChart===1, settings=typography;
   button.disabled=true;
   try{
-    const view=withMap?await mapSnapshot:null;
+    const view=withMap && !artist?await mapSnapshot:null;
     const {jsPDF}=await import('jspdf');
     await import('svg2pdf.js');
     const doc=new jsPDF({unit:'pt',format:'letter',compress:true,putOnlyUsedFonts:true});
@@ -461,8 +470,8 @@ el('download').onclick=async()=>{
         await doc.svg(svg,{x:0,y:0,width:612,height:792});
       }
     }finally{holder.remove();}
-    if(view){
-      const canvas=mapCanvas(view,artist,settings);
+    if(withMap){
+      const canvas=backCanvas(view,artist,settings);
       const width=(artist?150:194)*72/25.4,height=238*72/25.4;
       doc.addPage('letter');
       doc.addImage(canvas.toDataURL('image/png'),'PNG',(612-width)/2,(792-height)/2,width,height);
@@ -470,7 +479,7 @@ el('download').onclick=async()=>{
       doc.line(55,712,557,712);
       doc.setFontSize(8);
       doc.setTextColor(72,86,99);
-      doc.text('Location map / card back',55,731);
+      doc.text(artist?'Artist reference / card back':'Location map / card back',55,731);
       doc.text('04 / 04',557,731,{align:'right'});
     }
     doc.save('Gibbous-'+captured.input.date+'.pdf');

@@ -1,12 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {calculate,referenceInput,possibleInstants,local,seasonalDates} from '../astronomy.mjs';
+import {calculate,referenceInput,possibleInstants,local,seasonalDates,phaseName} from '../astronomy.mjs';
 import {chartGeometry,solarPlot} from '../geometry.mjs';
 import {pages} from '../pages.mjs';
 import {lunarWordmarkPath, wordmarkPhases} from '../wordmark.mjs';
 import {lunarFaviconSvg, lunarFaviconUrl} from '../favicon.mjs';
 import {readFileSync} from 'node:fs';
 const iso=ms=>new Date(ms).toISOString();
+test('card phase names use strict illumination thresholds for full and new moons',()=>{
+  assert.equal(phaseName(165,98.01),'Full moon');
+  assert.equal(phaseName(165,98),'Waxing gibbous');
+  assert.equal(phaseName(195,98),'Waning gibbous');
+  assert.equal(phaseName(345,1.99),'New moon');
+  assert.equal(phaseName(345,2),'Waning crescent');
+  assert.equal(phaseName(15,2),'Waxing crescent');
+  assert.equal(phaseName(90,50),'First quarter');
+  assert.equal(phaseName(270,50),'Last quarter');
+});
 test('curve endpoints, monotonic control points, wraps and signed clock steps',()=>{
   for(const [date,lat,lon,zone,shift] of [
     ['1989-09-01',33.83001385,-84.39994938,'America/New_York',0],
